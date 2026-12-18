@@ -17,6 +17,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Compute image name (lowercase owner)
+        id: vars
+        run: |
+          OWNER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          echo "image=ghcr.io/${OWNER}/genisorc-panel" >> "$GITHUB_OUTPUT"
+          echo "IMAGE=${OWNER}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -31,7 +38,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/genisorc-panel
+          images: ${{ steps.vars.outputs.image }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -51,12 +58,13 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.ref_name }}"
           VER="${TAG#v}"
+          IMG="${{ steps.vars.outputs.image }}"
           NOTES="$(mktemp)"
           {
             echo "## 安装 / Install"
@@ -65,10 +73,16 @@ jobs:
             echo "docker run -d --name genisorc-panel --restart unless-stopped \\"
             echo "  -p 18083:8080 -e JWT_SECRET=\"\$(openssl rand -hex 32)\" \\"
             echo "  -v /opt/genisorc-panel/data:/app/data \\"
-            echo "  ghcr.io/${{ github.repository_owner }}/genisorc-panel:${VER}"
+            echo "  ${IMG}:${VER}"
             echo '```'
             echo ""
             echo "> 首次访问 \`http://<server-ip>:18083\` 完成管理员初始化。详细步骤见 [README](https://github.com/${{ github.repository }}/blob/main/README.md)。"
             echo ""
+            echo "完整变更记录见 [docs/CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/docs/CHANGELOG.md)。"
+            echo ""
           } > "$NOTES"
-          gh release create "$TAG" --title "GenisOrcPanel $TAG" --notes-file "$NOTES" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "GenisOrcPanel $TAG" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" --title "GenisOrcPanel $TAG" --notes-file "$NOTES" --generate-notes
+          fi
