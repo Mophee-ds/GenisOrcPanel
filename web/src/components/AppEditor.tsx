@@ -39,6 +39,7 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
   const [color, setColor] = useState(app?.color ?? '#0a84ff');
   const [showOnDesktop, setShowOnDesktop] = useState(app?.showOnDesktop ?? true);
   const [monitor, setMonitor] = useState(app?.monitor ?? true);
+  const [openMode, setOpenMode] = useState<AppItem['openMode']>(app?.openMode ?? 'iframe');
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -190,6 +191,7 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
       color,
       showOnDesktop,
       monitor,
+      openMode,
     };
     try {
       const res = app ? await dataApi.updateApp(app.id, payload) : await dataApi.createApp(payload);
@@ -414,9 +416,16 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
             <div className="field-hint">当网络位置为「内网」时优先使用此地址；留空则始终使用访问地址。</div>
           </div>
           <div className="field">
-            <span className="field-label">打开方式</span>
+            <label className="field-label" htmlFor="ed-open-mode">
+              打开方式
+            </label>
+            <select id="ed-open-mode" className="input" value={openMode} onChange={(e) => setOpenMode(e.target.value as AppItem['openMode'])}>
+              <option value="iframe">无边框浮窗（默认，自动降级）</option>
+              <option value="new">在浏览器新标签页打开</option>
+              <option value="self">在当前页面直接跳转</option>
+            </select>
             <div className="field-hint" style={{ marginTop: 0 }}>
-              通过桌面图标、启动台、聚焦搜索或 Dock 打开时，统一以「无边框浮窗」显示在桌面最上层（可拖动 / 缩放 / 最小化到底部 Dock）。如果目标站点禁止被嵌入（X-Frame-Options / CSP）或你想用外部浏览器查看，可右键图标或窗口控制条选择「在新标签页打开」。
+              浮窗模式会在打开前检测站点是否允许被嵌入（X-Frame-Options / CSP frame-ancestors）；若禁止（如路由器 / NAS / 下载器后台），自动改为新标签页打开并给出提示，避免白屏。也可为个别应用固定指定打开方式；窗口控制条的「在新标签页打开」始终可用。
             </div>
           </div>
         </div>

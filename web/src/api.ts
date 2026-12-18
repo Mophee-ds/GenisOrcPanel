@@ -178,12 +178,27 @@ export const dataApi = {
     const s = qs.toString();
     return api.get<{ weather: WeatherInfo }>(`/api/weather${s ? '?' + s : ''}`);
   },
+  checkEmbeddable: (url: string) => api.post<EmbedCheck>('/api/embed-check', { url, origin: window.location.origin }),
   previewSunPanel: (payload: unknown) => api.post<SunPanelPreview>('/api/import/sunpanel/preview', payload),
   applySunPanel: (payload: unknown) => api.post<SunPanelApplyResult>('/api/import/sunpanel', payload),
   listUsers: () => api.get<{ users: User[] }>('/api/users'),
   createUser: (input: { email: string; name: string; password: string; role: 'admin' | 'member' }) => api.post<{ user: User }>('/api/users', input),
   deleteUser: (id: string) => api.delete<{ deleted: boolean }>(`/api/users/${id}`),
 };
+
+/** 嵌入可行性探测结果（只读响应头 + meta refresh 跳转链） */
+export interface EmbedCheck {
+  url: string;
+  origin: string;
+  finalUrl: string;
+  status: number;
+  xFrameOptions: string;
+  frameAncestors: string;
+  allowed: boolean;
+  reason: string;
+  checked: boolean;
+  cached: boolean;
+}
 
 /** SunPanel 配置迁移：仅分组与链接 */
 export interface SunPanelLinkPreview {

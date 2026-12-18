@@ -14,6 +14,7 @@ import { createUsersService } from './services/users.service.js';
 import { createMonitorService } from './services/monitor.service.js';
 import { createWeatherService } from './services/weather.service.js';
 import { createMigrationService } from './services/migration.service.js';
+import { createEmbedService } from './services/embed.service.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
 import { requestContext, securityHeaders } from './middleware/context.js';
@@ -24,6 +25,7 @@ import { createSettingsController } from './controllers/settings.controller.js';
 import { createSystemController, createUsersController } from './controllers/system.controller.js';
 import { createWeatherController } from './controllers/weather.controller.js';
 import { createMigrationController } from './controllers/migration.controller.js';
+import { createEmbedController } from './controllers/embed.controller.js';
 
 export function createApp(config, overrides = {}) {
   const db = overrides.db ?? openDatabase(config.dbPath);
@@ -38,9 +40,10 @@ export function createApp(config, overrides = {}) {
   const usersService = createUsersService({ repos, config });
   const weatherService = createWeatherService({ logger, fetchImpl: overrides.fetchImpl });
   const migrationService = createMigrationService({ repos, db });
+  const embedService = createEmbedService({ fetchImpl: overrides.fetchImpl });
   const auth = createAuthMiddleware({ authService, repos });
 
-  const limits = { loginMax: 10, sensitiveMax: 20, weatherMax: 60, ...(overrides.rateLimits || {}) };
+  const limits = { loginMax: 10, sensitiveMax: 20, weatherMax: 60, embedMax: 120, ...(overrides.rateLimits || {}) };
   const limiters = {
     login: createRateLimiter({ windowMs: 5 * 60 * 1000, max: limits.loginMax, message: '登录尝试过于频繁，请 5 分钟后再试' }),
     sensitive: createRateLimiter({ windowMs: 5 * 60 * 1000, max: limits.sensitiveMax }),
@@ -49,6 +52,12 @@ export function createApp(config, overrides = {}) {
       max: limits.weatherMax,
       keyFn: (req) => req.user?.id || req.ip,
       message: '天气查询过于频繁，请稍后再试',
+    }),
+    embed: createRateLimiter({
+      windowMs: 5 * 60 * 1000,
+      max: limits.embedMax,
+      keyFn: (req) => req.user?.id || req.ip,
+      message: '嵌入检测过于频繁，请稍后再试',
     }),
   };
 
@@ -71,6 +80,7 @@ export function createApp(config, overrides = {}) {
   api.use('/', createSystemController({ systemService, auth, repos }));
   api.use('/', createWeatherController({ weatherService, auth, limiters }));
   api.use('/', createMigrationController({ migrationService, auth, limiters }));
+  api.use('/', createEmbedController({ embedService, auth, limiters }));
   api.use('/users', createUsersController({ usersService, auth }));
   api.use((_req, res) => {
     res.status(404).json({ ok: false, error: { code: 'NOT_FOUND', message: '接口不存在' } });
@@ -107,5 +117,5 @@ export function createApp(config, overrides = {}) {
   app.use(notFoundHandler);
   app.use(errorHandler);
 
-  return { app, db, repos, monitor, services: { authService, appsService, settingsService, wallpapersService, systemService, usersService, weatherService, migrationService } };
+  return { app, db, repos, monitor, services: { authService, appsService, settingsService, wallpapersService, systemService, usersService, weatherService, migrationService, embedService } };
 }

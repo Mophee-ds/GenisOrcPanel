@@ -4,7 +4,7 @@
 
 **A macOS-style, self-hosted navigation dashboard for your NAS & homelab services.**
 
-[![Version](https://img.shields.io/badge/version-v1.8.0-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.9.0-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -75,6 +75,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 | 🪟 **Frameless floating windows** | Every link opened via the panel runs in an iframe window pinned on top; drag, resize, maximize, minimize to Dock |
 | 📂 **Two-column group navigation** | All groups stay in a vertical left sidebar (click to switch, drag to reorder, right-click to manage, create at the bottom); the right pane lists that group's apps top-down in compact rows (28px icon + name + description), double-click to open, drag to reorder, "+" entry at the end |
 | 📥 **SunPanel config migration** | Upload a SunPanel `*.sun-panel.json` export, preview then import; **groups and links only** (name / URL / LAN URL / description / grouping / order), existing groups reused, duplicate URLs skipped, icons and styles never imported |
+| 🛡️ **Smart opening & embed fallback** | Checks `X-Frame-Options` / CSP `frame-ancestors` (incl. meta-refresh redirects) before opening; sites that refuse embedding open in a new tab with a clear reason instead of a blank window; per-app open mode: floating window / new tab / current page |
 | 🔍 **Spotlight search** | Open from the centered magnifier entry, the pinned Dock magnifier, or `Ctrl/⌘+K`; search apps and quick actions |
 | 🪟 **Window-based Dock** | The Dock only lists currently open windows; click to toggle between "minimized to bottom" and "restored & focused" |
 | 📊 **Live widgets** | Clock with real-time weather; server CPU / RAM / disk / network; local machine status (FPS / JS heap / network / battery) |
@@ -103,6 +104,10 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 | Migration preview | Desktop after import |
 |---|---|
 | <img src="docs/screenshots/121-migration-preview.png" width="100%" /> | <img src="docs/screenshots/123-migration-desktop.png" width="100%" /> |
+
+| Embed fallback toast | Open mode editor |
+|---|---|
+| <img src="docs/screenshots/127-embed-immortalwrt-downgrade.png" width="100%" /> | <img src="docs/screenshots/129-embed-openmode-editor.png" width="100%" /> |
 
 | Dock magnification | Clock widget with live weather |
 |---|---|
@@ -141,6 +146,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 | **Window-based Dock** | **Lists only open windows** in creation order, with icons matched by window type; **click toggles minimize ↔ restore & focus** (solid dot = visible, hollow dot = minimized); right-click to minimize/restore/open in new tab/close; right of the divider: **Search / Launchpad / Activity Monitor / Settings / Add app**; distance-based Gaussian magnification, glass tooltips, bounce on open, optional auto-hide, 44–80px size with automatic downscaling for narrow viewports, **magnification never clipped** |
 | **Frameless floating windows** | Every link opened from the panel (desktop icon, Launchpad, Spotlight, context menu) opens as a frameless floating window pinned on top: 800×540 default, 16px radius, no native title bar; a three-dot pill at the top-left expands on hover to show the title and "Open in browser", drag to move, double-click to maximize; bottom-right resize grip; if a site refuses embedding, a hint bar with "Open in new tab" appears after 7 seconds |
 | **Standard windows** | Settings / App editor / Activity Monitor / About keep a macOS title bar with traffic lights; all windows support drag, resize, double-click maximize/restore, minimize to Dock, click-to-focus; **maximized windows are strictly constrained between the menu bar and the Dock** (including Dock hover growth) and re-flow when the viewport or Dock size changes |
+| **Smart opening & embed fallback (v1.9.0)** | Before opening a floating window, a read-only probe inspects anti-embedding headers (HTTP redirects + `<meta refresh>`, same-origin checks, caching, conservative fallback on timeout); `X-Frame-Options` / `frame-ancestors` blockers auto-open in a new tab with a toast explaining why. Each app can pin `openMode`: `iframe` (default), `new`, or `self`; every floating window has a persistent "open in new tab" entry |
 | **SunPanel migration** | Settings → Data migration: pick a `*.sun-panel.json` file → preview (source + 6 metrics + group/link details + skipped items) → import (transactional); only groups and links are recognized and written to the existing `groups` / `apps` tables with this project's default fields; same-name groups reused, duplicate URLs skipped, icons / colors / card styles / open modes / users / settings never imported |
 | **Two-column group navigation** | A left sidebar lists all groups top-down (color dot + name + count, active group highlighted); clicking switches the right pane, which lists that group's "show on desktop" apps top-down in compact rows (28px icon + name + description, 44px row, scrolls inside the pane). Double-click / Enter opens a floating window; drag to reorder (ghost + drop highlight); right-click app menu; "+" entry at the end carries the current group. The sidebar supports drag reordering, a right-click menu (create / rename / recolor / move up-down / delete) and a bottom "+ New group" form |
 | **Widgets** | Top-right: **Clock + live weather**, **Server status** (CPU / RAM / disk bars, live up/down rates, uptime, refreshed every 3s), **Local machine status** (OS, browser version, resolution, logical cores, live FPS, page JS heap, network type / downlink / RTT, battery / power, timezone — collected purely client-side, never uploaded) |
@@ -154,6 +160,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 
 ### 📦 Navigation & content management
 
+- **Smart opening (v1.9.0)**: `POST /api/embed-check` read-only anti-embedding probe → auto-fallback to a new tab; editor "Open mode" pins floating window / new tab / current page; legacy `openMode=new` rows were corrected to `iframe` without changing behavior
 - **SunPanel config migration (v1.8.0)**: imports only groups and links (name, URL, LAN URL, description, grouping and order); SunPanel `sort` order (9999 = last), existing groups reused, duplicates skipped, transactional; after import use "Auto fetch logos" to fill icons
 - **App management**: name, description, group, icon (emoji / image URL / letter gradient, 24 common emojis), color (12), URL, **LAN URL**, show-on-desktop, availability probe toggle
 - **Automatic site name & logo (v1.6.4)**: after entering a URL, the panel parses the target site — `<title>` / `og:site_name` → **app name**, `meta description` → **description**, and `apple-touch-icon` / `icon` / inline `data:` icon / `/favicon.ico` → **site logo** (stored inline as a data URL, so it renders even when the site is offline); blank fields only, never overwrites manual input; logo tiles are **no longer forced onto a white background** — the logo fills the rounded squircle over the app accent gradient; editors can click "获取网站信息" to refetch; App management has a **one-click batch fetch logos** action (apps without an icon keep their old icon)
@@ -226,7 +233,7 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.8.0
+  ghcr.io/mophee-ds/genisorc-panel:1.9.0
 ```
 
 ### Option C — Local development
@@ -284,6 +291,7 @@ Unified envelope `{ "ok": true, "data": ... }` / `{ "ok": false, "error": { "cod
 | Wallpapers | `GET /api/wallpapers`, `POST /api/wallpapers`, `DELETE /api/wallpapers/:id`, `GET /api/wallpapers/img/:token` | Upload ≤ 8MB (PNG/JPG/WebP, magic-byte checked); public read via random token |
 | System | `GET /api/health`, `GET /api/ready`, `GET /api/system`, `GET /api/icon?url=` | favicon proxy: http/https only, ≤4 redirects, 300KB cap, 4.5s timeout |
 | Weather | `GET /api/weather?city=&tz=` | Open-Meteo; 60 req / min / user |
+| Embed check | `POST /api/embed-check` | Read-only check whether a site may be embedded in an iframe (120 / 5min) |
 | Migration | `POST /api/import/sunpanel/preview` | Parse a SunPanel export and return a read-only preview |
 | | `POST /api/import/sunpanel` | Import groups and links in one transaction; returns created ids and stats (20 / 5min) |
 | Users | `GET /api/users`, `POST /api/users`, `DELETE /api/users/:id` | Admin only |
@@ -339,7 +347,7 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 | [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / two-column group navigation / weather / PWA / Webintosh styling, backend architecture, data model |
 | [docs/API.md](docs/API.md) | Endpoint reference: parameters, response fields, error codes, rate limits |
 | [docs/部署与运维.md](docs/部署与运维.md) | Deployment, reverse proxy / HTTPS, upgrade & rollback, backup & restore, troubleshooting |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.8.0) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.9.0) |
 
 ---
 

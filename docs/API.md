@@ -315,7 +315,25 @@ CPU 使用率为相邻两次调用的差值；首次调用或间隔过短时可�
 - 不存在的 API 路径 → `404 { ok:false, error:{ code:"NOT_FOUND", ... } }`。
 - 访问令牌过期 → `401 UNAUTHORIZED`；前端会自动调用 `/api/auth/refresh` 并重放一次请求。
 
-## 11. curl 示例
+## 11. 嵌入可行性探测（v1.9.0）
+
+### POST /api/embed-check（需鉴权，限流 120 次 / 5 分钟 / 用户）
+请求体：`{ "url": "http(s) URL", "origin": "父页面 origin（可选，缺省取请求 Origin 头）" }`。只读探测，不写库、不消费非 HTML 响应体。
+
+```json
+{ "ok": true, "data": {
+  "url": "http://192.168.168.4/", "origin": "http://192.168.168.7:18083",
+  "finalUrl": "http://192.168.168.4/cgi-bin/luci/", "status": 403,
+  "xFrameOptions": "SAMEORIGIN", "frameAncestors": "",
+  "allowed": false, "reason": "X-Frame-Options: SAMEORIGIN", "checked": true, "cached": false
+} }
+```
+
+跟随 HTTP 3xx 与 HTML `<meta http-equiv="refresh">` 跳转 ≤4 次，逐跳读取 `X-Frame-Options` 与 CSP `frame-ancestors`；`SAMEORIGIN` / `'self'` 会与 `origin` 做同源比较。结果缓存 30 分钟；超时 4.5s、网络异常或重定向非法时返回 `checked=false, allowed=true`（保守放行，不缓存）。前端在 `openMode=iframe` 时调用本接口，命中 `allowed=false` 自动改为新标签页打开并 Toast 说明原因。
+
+`openMode` 三态（v1.9.0 起生效）：`iframe` 无边框浮窗（默认，带自动降级）/ `new` 新标签页 / `self` 当前页跳转。`002_openmode.sql` 已把历史 `'new'` 占位值订正为 `'iframe'`。
+
+## 12. curl 示例
 
 ```bash
 BASE=http://192.168.1.10:18083

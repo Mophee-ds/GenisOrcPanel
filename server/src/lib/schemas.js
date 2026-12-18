@@ -62,7 +62,7 @@ export const appCreateSchema = z.object({
   description: z.string().trim().max(200, '描述最多 200 个字符').default(''),
   url: httpUrl,
   lanUrl: z.union([z.literal(''), httpUrl]).default(''),
-  openMode: z.enum(['new', 'self', 'iframe']).default('new'),
+  openMode: z.enum(['new', 'self', 'iframe']).default('iframe'),
   iconType: z.enum(['emoji', 'url', 'letter']).default('letter'),
   // 图片图标可为 http(s) 地址或 data:image/...;base64（网站 Logo 抓取结果，典型 1~40KB；上限约 300KB）
   icon: z.string().trim().max(400000, '图标数据过大').default(''),
@@ -136,6 +136,12 @@ export const userCreateSchema = z.object({
 
 export const iconProxyQuerySchema = z.object({
   url: httpUrl,
+});
+
+/** 嵌入可行性探测：origin 为父页面 origin，用于判定 SAMEORIGIN / 'self' */
+export const embedCheckSchema = z.object({
+  url: httpUrl,
+  origin: z.string().trim().max(200).optional().default(''),
 });
 
 export const weatherQuerySchema = z

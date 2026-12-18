@@ -21,7 +21,7 @@ const SORT_UNSET = 9999;
 const DEFAULTS = Object.freeze({
   groupIcon: 'folder',
   groupColor: '#0a84ff',
-  openMode: 'new',
+  openMode: 'iframe',
   iconType: 'letter',
   icon: '',
   color: '#0a84ff',

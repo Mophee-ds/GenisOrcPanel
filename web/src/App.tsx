@@ -17,6 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ApiError, authApi, dataApi, restoreSession, setAccessToken, setSessionLostHandler } from './api';
+import type { EmbedCheck } from './api';
 import type { AppItem, ContextMenuState, Group, Rect, Settings, SystemInfo, ToastItem, User, WallpaperRow, WeatherInfo, WinState } from './types';
 import {
   BUILTIN_WALLPAPERS,
@@ -78,6 +79,31 @@ const WIN_DEFAULTS: Record<WinState['kind'], { w: number; h: number }> = {
   monitor: { w: 900, h: 660 },
   iframe: { w: 800, h: 540 },
 };
+
+/** 嵌入可行性结果缓存（与后端 30 分钟缓存对齐；探测失败 / 超时不缓存，下次打开重试） */
+const EMBED_CACHE_TTL = 30 * 60 * 1000;
+const EMBED_RACE_MS = 1800;
+const embedCache = new Map<string, { allowed: boolean; reason: string; at: number }>();
+
+async function resolveEmbed(url: string): Promise<{ allowed: boolean; reason: string }> {
+  const hit = embedCache.get(url);
+  if (hit && Date.now() - hit.at < EMBED_CACHE_TTL) return { allowed: hit.allowed, reason: hit.reason };
+  const fallback = { allowed: true, reason: '' };
+  let result: EmbedCheck | null = null;
+  try {
+    result = await Promise.race([
+      dataApi.checkEmbeddable(url).catch(() => null),
+      new Promise<null>((r) => window.setTimeout(() => r(null), EMBED_RACE_MS)),
+    ]);
+  } catch {
+    result = null;
+  }
+  // 超时 / 网络异常 / 后端探测失败：保守尝试浮窗，且不写入缓存
+  if (!result || !result.checked) return fallback;
+  const value = { allowed: result.allowed, reason: result.reason };
+  embedCache.set(url, { ...value, at: Date.now() });
+  return value;
+}
 
 function BootScreen() {
   return (
@@ -679,7 +705,8 @@ export default function App() {
   }, [openWindow]);
 
   // ---------- 应用操作 ----------
-  // 通过 GenisOrcPanel 打开的所有链接：统一以桌面内「无边框小窗」浮于顶部显示（可拖拽 / 缩放 / 最小化到底部 Dock）
+  // 打开方式三态：iframe（无边框浮窗，默认）/ new（新标签页）/ self（当前页）。
+  // iframe 模式先做嵌入可行性探测，站点禁止被嵌入（X-Frame-Options / CSP）时自动降级为新标签页并明确告知。
   const openApp = useCallback(
     (app: AppItem) => {
       const url = resolveAppUrl(app, net);
@@ -688,9 +715,26 @@ export default function App() {
       setCtxMenu(null);
       setSelectedIcon(null);
       setCcOpen(false);
-      openWindow({ kind: 'iframe', title: app.name, iconEmoji: app.iconType === 'emoji' ? app.icon : undefined, appId: app.id, url });
+      void (async () => {
+        const mode = app.openMode || 'iframe';
+        if (mode === 'new') {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (mode === 'self') {
+          window.location.href = url;
+          return;
+        }
+        const check = await resolveEmbed(url);
+        if (!check.allowed) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast('info', '已在新标签页打开', `${app.name} 禁止被嵌入（${check.reason}），已自动改为新标签页`);
+          return;
+        }
+        openWindow({ kind: 'iframe', title: app.name, iconEmoji: app.iconType === 'emoji' ? app.icon : undefined, appId: app.id, url });
+      })();
     },
-    [net, openWindow],
+    [net, openWindow, showToast],
   );
 
   const quickUpdateApp = useCallback(

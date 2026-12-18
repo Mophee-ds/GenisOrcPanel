@@ -39,12 +39,15 @@ export default function IframeView({ url, title }: Props) {
       {slow && !loaded ? (
         <div className="iframe-slow">
           <Globe size={14} />
-          <span>加载较慢，或该站点不允许被嵌入（X-Frame-Options / CSP）</span>
+          <span>页面长时间空白？该站点可能禁止被嵌入（X-Frame-Options / CSP）</span>
           <button className="btn sm primary" onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
             <ExternalLink size={12} /> 在新标签页打开
           </button>
         </div>
       ) : null}
+      <button className="iframe-open-ext" title="在新标签页打开（脱离嵌入限制）" onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
+        <ExternalLink size={12} /> 在新标签页打开
+      </button>
     </div>
   );
 }

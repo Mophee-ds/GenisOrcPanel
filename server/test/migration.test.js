@@ -159,7 +159,7 @@ test('执行导入：字段映射、默认值、顺序、只写分组与链接',
     assert.equal(a.icon, '');
     assert.equal(a.iconType, 'letter');
     assert.equal(a.color, '#0a84ff');
-    assert.equal(a.openMode, 'new');
+    assert.equal(a.openMode, 'iframe');
     assert.equal(a.showOnDesktop, true);
     assert.equal(a.pinToDock, false);
     assert.equal(a.monitor, true);

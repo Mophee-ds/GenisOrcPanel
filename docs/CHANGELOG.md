@@ -2,6 +2,53 @@
 
 本项目遵循语义化版本；每个版本对应一个镜像 tag（`genisorc-panel:<version>`）。
 
+## v1.9.0 — 2026-12-19 — 修复站点禁止嵌入导致的浮窗白屏（自动降级 + 打开方式三态）
+
+### 用户反馈与根因
+用户反馈「很多网站链接双击小窗打开后都拒绝访问，只有放大后才能显示」，典型为「家庭网络管理」分组的 `immortalwrt`。实测结论：**不是窗口尺寸问题，是目标站点主动禁止被 iframe 嵌入**。
+
+| 环节 | 实测证据 |
+|---|---|
+| `immortalwrt` 入口 | `http://192.168.168.4/` 返回 200，内容仅 `<meta http-equiv="refresh" content="0; URL=cgi-bin/luci/">` |
+| 实际页面 | `/cgi-bin/luci/` 返回 **403** + `x-frame-options: SAMEORIGIN` + `x-luci-login-required: yes` |
+| 浏览器 | console：`Refused to display 'http://192.168.168.4/' in a frame because it set 'X-Frame-Options' to 'sameorigin'.` |
+| 尺寸对照 | 800×540 小窗与放大到 1440×754 后均为同一空白错误页（碎文件图标）—— **放大不改变 XFO 判定** |
+| 普遍性 | 抽查线上 18 个链接，`qBittorrent`（`SAMEORIGIN` + `frame-ancestors 'self'`）、GenisOrcPanel 自身同样设防嵌头；路由器 / NAS / 下载器后台普遍如此 |
+
+**项目侧两个真正该修的点**：
+1. `IframeView` 仅用 `onLoad` 判成功；XFO 拒绝时浏览器加载内部错误页仍触发 `onLoad` → 遮罩隐藏、7 秒「不允许被嵌入」提示被清除，只剩白屏 + 碎图标，用户看不出原因。
+2. `openMode` 字段在后端 schema / 仓储 / 序列化中都存在（`new | self | iframe`），但前端 `openApp` 一律开 iframe 浮窗；线上 74 个应用里 72 个是 `new` 却从未生效。
+
+### 方案（A 自动探测降级 + B 打开方式三态）
+| 层 | 变更 |
+|---|---|
+| 新增 `server/src/services/embed.service.js` | 只读探测：跟随 HTTP 重定向与 HTML `<meta refresh>` 跳转（≤4 次）、每次仅读响应头（HTML 前缀 ≤64KB）、判定 `X-Frame-Options` / CSP `frame-ancestors`（含 `'self'` / 具体 origin 的同源比较）、30 分钟缓存；超时 / 网络异常一律**保守允许**且不缓存 |
+| 新增 `server/src/controllers/embed.controller.js` | `POST /api/embed-check`（`{ url, origin }`），`requireAuth` + 独立 `embed` 限流（120 次 / 5 分钟 / 用户）；`embedCheckSchema` 用既有 `httpUrl` 校验 |
+| 新增 `server/src/migrations/002_openmode.sql` | 把历史 `open_mode='new'`（从未生效的占位值）统一订正为 `'iframe'`，**保持既有应用原来的浮窗行为不变**；不改表结构 |
+| `schemas.js` / `migration.service.js` | `openMode` 默认值 `'new'` → `'iframe'`；SunPanel 导入默认值同步 |
+| `app.js` | 注入 `embedService`、新增 `limiters.embed`、挂一条路由（其余不动） |
+| `web/src/App.tsx` | `openApp` 按三态分支：`iframe` 先经 `resolveEmbed()`（前端 30 分钟缓存 + 1.8s 竞速超时）→ 禁止嵌入则自动 `window.open` + Toast 说明原因；`new` 直接新标签页；`self` 当前页跳转 |
+| `web/src/components/AppEditor.tsx` | 「打开方式」由静态说明改为可选下拉（浮窗 / 新标签页 / 当前页），保存到既有 `openMode` 字段 |
+| `web/src/components/IframeView.tsx` + `window.css` | 浮窗右上角常驻低调「在新标签页打开」入口；7 秒提示文案改为「页面长时间空白？该站点可能禁止被嵌入」 |
+
+**接口契约**：`POST /api/embed-check` 返回 `{ url, origin, finalUrl, status, xFrameOptions, frameAncestors, allowed, reason, checked, cached }`；`checked=false` 表示探测失败（前端按可嵌入处理，不写缓存）。
+
+### 安全与稳定性
+- 探测仅 http(s)、重定向 ≤4、单次 4.5s 超时、不消费非 HTML 响应体、需鉴权 + 限流；与既有 `/api/site-meta` / `/api/icon` 同属"用户自配 URL 的只读抓取"，未扩大攻击面。
+- 探测失败 / 超时**保守允许**，避免误把正常站点降级；后端缓存与前端缓存均 30 分钟，超时结果不缓存、下次重试。
+- 数据订正由版本化 SQL 迁移在启动时事务内执行，仅 `UPDATE`，不改表结构；`iframe` 成为新默认值后，新建与导入应用行为与 v1.8.0 及以前一致。
+- **不采用**反代剥离 XFO 的方案（登录态 / cookie / 相对路径 / WebSocket 复杂且扩大 SSRF 面）。
+
+### 测试
+- 新增 `server/test/embed.test.js` **7 项**：纯函数判定 / 鉴权与校验 / XFO 与 CSP 与同源放行 / HTTP 重定向与 meta refresh / 缓存 / 异常保守允许且不缓存 / 002 迁移与新默认值；后端全套 **41/41 通过**。
+- 新增 E2E `embed-e2e` **11/11**：用真实 `immortalwrt` 与 `qBittorrent` 验证自动降级（新标签页 + Toast 含 `SAMEORIGIN` 原因、不开浮窗）、可嵌入站点仍开浮窗且含常驻入口、`openMode=new` 直接新标签页、编辑器下拉与持久化、无脚本错误；截图 `127~129`。
+- `migration.test.js` 中默认打开方式断言同步为 `iframe`；回归 `audit.mjs` **55/55**；`tsc --noEmit` + 构建通过。
+
+### 线上实测（`.7` → `genisorc-panel:1.9.0`）
+- `002_openmode.sql` 启动时自动执行，线上 74 个应用 `open_mode` 全部由历史 `new` 订正为 `iframe`（既有浮窗行为不变）。
+- 线上 `live190` **10/10**：双击「家庭网络管理 → immortalwrt」自动在新标签页打开（无白屏浮窗）、Toast 明确写出 `X-Frame-Options: SAMEORIGIN` 原因；可嵌入站点（LibreTV）仍打开无边框浮窗且含常驻新标签页入口；编辑器「打开方式」下拉 3 项可用；`/api/embed-check` 命中 `meta refresh` 跳转与 `XFO`；无脚本错误。
+- 截图 `130-live-v190-immortalwrt-downgrade.png`、`131-live-v190-normal-iframe.png`、`132-live-v190-openmode-editor.png`。
+
 ## v1.8.0 — 2026-12-18 — 新增 SunPanel 配置迁移模块（仅导入分组与链接）
 
 ### 变更背景
