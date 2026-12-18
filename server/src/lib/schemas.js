@@ -88,7 +88,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showClockWidget: true,
   showSystemWidget: true,
   showLocalWidget: true,
-  autoFullscreen: true,
+  autoFullscreen: false,
   weatherCity: '',
   accent: '#0a84ff',
   glass: 0.6,

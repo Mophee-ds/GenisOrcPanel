@@ -187,7 +187,7 @@ test('Bootstrap 返回完整桌面数据', async () => {
   assert.ok(Array.isArray(d.apps));
   assert.equal(d.settings.theme, 'auto');
   assert.equal(d.settings.dockSize, 56);
-  assert.equal(d.settings.autoFullscreen, true);
+  assert.equal(d.settings.autoFullscreen, false);
   assert.equal(d.settings.showLocalWidget, true);
   assert.equal(d.settings.weatherCity, '');
   assert.ok(Array.isArray(d.wallpapers));
@@ -262,9 +262,9 @@ test('设置部分更新、校验与壁纸生命周期', async () => {
   assert.equal(patch.data.data.settings.dockSize, 64);
   assert.equal(patch.data.data.settings.wallpaper, 'builtin:sequoia'); // 未改动的保留默认
 
-  const newFields = await c.call('PATCH', '/api/settings', { body: { autoFullscreen: false, showLocalWidget: false, weatherCity: '深圳' } });
+  const newFields = await c.call('PATCH', '/api/settings', { body: { autoFullscreen: true, showLocalWidget: false, weatherCity: '深圳' } });
   assert.equal(newFields.status, 200);
-  assert.equal(newFields.data.data.settings.autoFullscreen, false);
+  assert.equal(newFields.data.data.settings.autoFullscreen, true);
   assert.equal(newFields.data.data.settings.showLocalWidget, false);
   assert.equal(newFields.data.data.settings.weatherCity, '深圳');
   // 已移除的搜索引擎字段：不再出现在返回设置中，也不允许再被写入
@@ -272,7 +272,7 @@ test('设置部分更新、校验与壁纸生命周期', async () => {
   const removedField = await c.call('PATCH', '/api/settings', { body: { searchEngine: 'google' } });
   assert.equal(removedField.status, 400);
   // 复原，避免影响后续断言
-  await c.call('PATCH', '/api/settings', { body: { autoFullscreen: true, showLocalWidget: true, weatherCity: '' } });
+  await c.call('PATCH', '/api/settings', { body: { autoFullscreen: false, showLocalWidget: true, weatherCity: '' } });
 
   const badKey = await c.call('PATCH', '/api/settings', { body: { evil: true } });
   assert.equal(badKey.status, 400);

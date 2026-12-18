@@ -297,7 +297,7 @@ function DesktopPage({ settings, onPatch, showToast }: { settings: SettingsT; on
         <div className="row">
           <div>
             <div className="row-title">全屏无边框模式</div>
-            <div className="row-sub">打开页面自动进入浏览器全屏（无地址栏与边框）；按 F11 切换，ESC 退出</div>
+            <div className="row-sub">默认关闭，打开页面保持浏览器常规窗口；开启后打开页面自动进入浏览器全屏（无地址栏与边框）；随时可按 F11 切换、ESC 退出</div>
           </div>
           <button className={cx('switch', settings.autoFullscreen && 'on')} role="switch" aria-checked={settings.autoFullscreen} onClick={() => onPatch({ autoFullscreen: !settings.autoFullscreen })} />
         </div>

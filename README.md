@@ -4,7 +4,7 @@
 
 **把 NAS 与自托管服务装进一块 macOS 风格桌面的自托管导航面板**
 
-[![Version](https://img.shields.io/badge/version-v1.6.1-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.2-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -59,7 +59,7 @@
 
 **GenisOrcPanel** 是一个面向家庭 NAS / 自托管服务器的导航面板。它没有采用传统的「书签列表」形态，而是把常用服务组织成一块**可以操作、可以开窗、可以拖拽的 macOS 风格桌面**：
 
-- 打开页面即进入**无边框全屏**，看到的是顶部菜单栏、右上角小组件、左侧分组桌面图标、中央聚焦搜索入口和底部 Dock；
+- 打开页面默认以**浏览器常规窗口**显示（不强制全屏；可随时按 `F11` 或开启「全屏无边框模式」进入全屏），看到的是顶部菜单栏、右上角小组件、左侧分组桌面图标、中央聚焦搜索入口和底部 Dock；
 - 点击任意服务图标，以**无边框悬浮小窗**在桌面内打开该服务（可拖动、缩放、最大化、最小化到底部 Dock）；
 - 桌面图标按**分组分页**展示，支持新增、删除、修改、拖动排序与跨组移动；
 - 内置 **Spotlight 聚焦搜索、启动台、控制中心、右键菜单、锁屏** 等 macOS 原生交互；
@@ -128,7 +128,7 @@
 
 | 模块 | 说明 |
 |---|---|
-| **无边框全屏** | 打开页面即调用 Fullscreen API 进入浏览器全屏（无地址栏 / 标签栏 / 边框）；浏览器要求用户手势时在首次点击或按键时自动补全；`F11` 切换、`ESC` 退出；控制中心与「桌面与 Dock」设置可开关 |
+| **无边框全屏（可选）** | **默认关闭**：打开页面保持浏览器常规窗口，不会自动进入全屏（v1.6.2 调整）；需要时按 `F11` 随时切换无边框全屏 / 退出；也可在控制中心或「桌面与 Dock → 全屏无边框模式」开启「打开页面自动全屏」（开启后浏览器要求手势时会在首次点击 / 按键自动补全） |
 | **桌面壁纸** | 默认 **Sequoia 森林**（真实感红杉森林壁纸 `web/public/wallpapers/sequoia.jpg`）+ 7 张内置渐变壁纸 + 自定义上传；自定义壁纸自动采样平均亮度，决定菜单栏 / Dock 使用深色还是浅色配色 |
 | **菜单栏** | 毛玻璃菜单栏：Apple 菜单（关于本机 / 安装应用 / 系统设置 / 锁定 / 退出登录）、应用菜单、显示菜单（主题、网络位置、全屏）、网络状态、CPU 占用、控制中心、日期时间 |
 | **桌面聚焦搜索** | 屏幕中央浅色毛玻璃 Spotlight 胶囊入口（放大镜 + 提示 + `Ctrl K` 键帽）；点击呼出 Spotlight（打开时中央入口自动隐藏）；与 Dock 放大镜、`Ctrl/⌘+K` 共用同一搜索面板 |
@@ -259,10 +259,10 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.1
+  ghcr.io/mophee-ds/genisorc-panel:1.6.2
 ```
 
-> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.1`，直接 `docker compose pull && docker compose up -d`。
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.2`，直接 `docker compose pull && docker compose up -d`。
 
 ### 方式三：本地开发
 
@@ -370,7 +370,7 @@ bash scripts/backup.sh root@<服务器IP>
 
 | 快捷键 | 功能 |
 |---|---|
-| `F11` | 切换全屏（无边框） |
+| `F11` | 切换无边框全屏（默认不自动全屏） |
 | `Ctrl / ⌘ + K` | 聚焦搜索（Spotlight） |
 | `F4` | 启动台 |
 | `Ctrl / ⌘ + Shift + L` | 锁定屏幕 |
@@ -414,7 +414,7 @@ cd web && npx tsc --noEmit && npm run build
 | [docs/设计文档.md](docs/设计文档.md) | 需求与定位、桌面 / 窗口 / Dock / 搜索 / 分组页 / 天气 / 分组桌面页 / PWA / Webintosh 风格体系、后端架构、数据模型、交互细节 |
 | [docs/API.md](docs/API.md) | 全部接口的请求参数、响应字段、错误码与限流说明 |
 | [docs/部署与运维.md](docs/部署与运维.md) | 部署步骤、环境变量、反向代理 / HTTPS、升级与回滚、备份恢复、日志与排障 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.1）：新增、修复根因表、测试与迁移记录 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.2）：新增、修复根因表、测试与迁移记录 |
 | [docs/screenshots/](docs/screenshots) | 各版本界面截图 |
 
 ---

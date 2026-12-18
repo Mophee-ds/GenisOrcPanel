@@ -4,7 +4,7 @@
 
 **A macOS-style, self-hosted navigation dashboard for your NAS & homelab services.**
 
-[![Version](https://img.shields.io/badge/version-v1.6.1-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.2-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -57,7 +57,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 
 **GenisOrcPanel** is a navigation panel for home servers and self-hosted stacks. Instead of a plain bookmark list, it turns your services into a **macOS-style desktop you can actually operate**:
 
-- The page opens **fullscreen and frameless** — a menu bar on top, widgets on the top-right, grouped desktop icons on the left, a centered Spotlight entry, and a Dock at the bottom.
+- The page opens in a **normal browser window by default** (no forced fullscreen; press `F11` or enable "Fullscreen" in settings anytime) — a menu bar on top, widgets on the top-right, grouped desktop icons on the left, a centered Spotlight entry, and a Dock at the bottom.
 - Clicking a service opens it in a **frameless floating window** inside the desktop (draggable, resizable, maximizable, minimizable to the Dock).
 - Desktop icons are **paginated by group** — add, delete, edit, drag to reorder, or move between groups.
 - Built-in **Spotlight, Launchpad, Control Center, context menus and lock screen**.
@@ -125,7 +125,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 
 | Module | Details |
 |---|---|
-| **Frameless fullscreen** | Enters browser fullscreen on load (no address bar, tabs or borders); if the browser requires a user gesture, it retries on the first click/keypress; `F11` toggles, `ESC` exits; can be disabled in Control Center or Desktop settings |
+| **Frameless fullscreen (optional)** | **Off by default** — the page opens in a normal browser window and never forces fullscreen on load (changed in v1.6.2); press `F11` anytime to toggle frameless fullscreen; you may also enable "auto fullscreen on load" in Control Center or Settings → Desktop & Dock (if the browser requires a user gesture, it retries on the first click/keypress) |
 | **Wallpapers** | Default **Sequoia forest** photo + 7 built-in gradient wallpapers + custom uploads; custom wallpapers are sampled for brightness to auto-pick light/dark menu bar & Dock text |
 | **Menu bar** | Glass bar: Apple menu (About, Install app, Settings, Lock, Sign out), App menu, View menu (theme, network location, fullscreen), network status, CPU usage, Control Center, clock |
 | **Centered Spotlight entry** | A glass Spotlight capsule in the middle of the desktop (magnifier + hint + `Ctrl K` keycap); opens Spotlight and hides itself while open; shares one Spotlight panel with the Dock magnifier and `Ctrl/⌘+K` |
@@ -214,7 +214,7 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.1
+  ghcr.io/mophee-ds/genisorc-panel:1.6.2
 ```
 
 ### Option C — Local development
@@ -282,7 +282,7 @@ Full request/response schemas and error codes: [`docs/API.md`](docs/API.md) (Chi
 
 | Shortcut | Action |
 |---|---|
-| `F11` | Toggle frameless fullscreen |
+| `F11` | Toggle frameless fullscreen (auto-fullscreen is off by default) |
 | `Ctrl / ⌘ + K` | Spotlight |
 | `F4` | Launchpad |
 | `Ctrl / ⌘ + Shift + L` | Lock screen |
@@ -325,7 +325,7 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 | [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / group pages / weather / PWA / Webintosh styling, backend architecture, data model |
 | [docs/API.md](docs/API.md) | Endpoint reference: parameters, response fields, error codes, rate limits |
 | [docs/部署与运维.md](docs/部署与运维.md) | Deployment, reverse proxy / HTTPS, upgrade & rollback, backup & restore, troubleshooting |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.1) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.2) |
 
 ---
 

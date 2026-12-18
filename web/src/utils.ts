@@ -1,6 +1,6 @@
 import type { AppItem, Settings, WallpaperRow } from './types';
 
-export const APP_VERSION = '1.6.1';
+export const APP_VERSION = '1.6.2';
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
@@ -72,7 +72,7 @@ export function defaultSettingsForTest(): Settings {
     showClockWidget: true,
     showSystemWidget: true,
     showLocalWidget: true,
-    autoFullscreen: true,
+    autoFullscreen: false,
     weatherCity: '',
     accent: '#0a84ff',
     glass: 0.6,
