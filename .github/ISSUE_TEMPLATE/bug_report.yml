@@ -1,0 +1,73 @@
+name: Bug Report / 问题反馈
+description: 报告一个 Bug 或异常行为（Report a bug or unexpected behavior）
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索是否已有相似 Issue。
+        Thanks for reporting! Please search existing issues first.
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 见「关于本机」或 `docs/CHANGELOG.md` / GitHub Releases
+      placeholder: "v1.6.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 部署方式 / Deployment
+      options:
+        - Docker Compose（本地构建）
+        - Docker（GHCR 镜像）
+        - 本地开发（npm run dev）
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境 / Environment
+      description: 操作系统、浏览器及版本、访问方式（http/https）
+      placeholder: "Windows 11 · Chrome 158 · http://192.168.1.10:18083"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 打开桌面
+        2. 点击 ...
+        3. 看到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为 / Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为 / Actual behavior
+      description: 如有截图或录屏请直接粘贴（可拖拽图片到此处）
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / Logs
+      description: 浏览器控制台报错、`docker logs genisorc-panel --tail 50` 输出（请先脱敏）
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认 / Checklist
+      options:
+        - label: 我已搜索过现有 Issue，确认不是重复问题
+          required: true
+        - label: 日志与截图中不包含密码、JWT_SECRET、公网域名等敏感信息
+          required: true

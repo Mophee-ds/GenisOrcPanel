@@ -38,10 +38,10 @@
 **请求体**
 ```jsonc
 // POST /setup
-{ "email": "admin@sun.local", "name": "管理员", "password": "ChangeMe12345" }  // password ≥8 位且含字母与数字
+{ "email": "admin@example.com", "name": "管理员", "password": "ChangeMe12345" }  // password ≥8 位且含字母与数字
 
 // POST /login
-{ "email": "admin@sun.local", "password": "ChangeMe12345" }
+{ "email": "admin@example.com", "password": "ChangeMe12345" }
 
 // PATCH /me
 { "name": "松哥", "avatarColor": "#0a84ff" }
@@ -57,7 +57,7 @@
   "data": {
     "accessToken": "<JWT HS256，默认 900s>",
     "expiresIn": 900,
-    "user": { "id": "uuid", "email": "admin@sun.local", "name": "管理员", "role": "admin", "avatarColor": "#0a84ff", "createdAt": "2026-..." }
+    "user": { "id": "uuid", "email": "admin@example.com", "name": "管理员", "role": "admin", "avatarColor": "#0a84ff", "createdAt": "2026-..." }
   }
 }
 ```
@@ -82,7 +82,7 @@
   "groups": [ { "id": 1, "name": "常用服务", "icon": "star", "color": "#0a84ff", "sortOrder": 0, "createdAt": "..." } ],
   "apps": [ {
     "id": 1, "groupId": 1, "name": "家庭影院", "description": "LibreTV 影视聚合",
-    "url": "http://192.168.168.7:8899", "lanUrl": "", "openMode": "new",
+    "url": "http://192.168.1.10:8899", "lanUrl": "", "openMode": "new",
     "iconType": "emoji", "icon": "🎬", "color": "#0a84ff",
     "showOnDesktop": true, "pinToDock": true, "monitor": true, "sortOrder": 0,
     "createdAt": "...", "updatedAt": "...",
@@ -122,8 +122,8 @@
   "name": "家庭影院",              // 必填，≤40
   "description": "LibreTV",      // 可选，≤200
   "groupId": 1,                   // 可选，null 或本人分组 ID，否则 404
-  "url": "http://192.168.168.7:8899",   // 必填，http/https，≤2048
-  "lanUrl": "http://192.168.168.7:8899", // 可选，空串或 http/https
+  "url": "http://192.168.1.10:8899",   // 必填，http/https，≤2048
+  "lanUrl": "http://192.168.1.10:8899", // 可选，空串或 http/https
   "openMode": "new",              // new | self | iframe（v1.3.0 起前端统一以无边框浮窗打开，字段仅保留兼容）
   "iconType": "emoji",            // emoji | url | letter
   "icon": "🎬",                   // 表情或图片地址（letter 时忽略）
@@ -187,7 +187,7 @@
 ### GET /api/system（需鉴权）
 ```jsonc
 {
-  "hostname": "NetService",
+  "hostname": "MyServer",
   "platform": "linux", "kernel": "7.0.14-23-pve",
   "uptimeSec": 86400, "load": [0.12, 0.08, 0.05],
   "cpu": { "usagePercent": 3.2, "cores": 4, "model": "..." },
@@ -261,10 +261,10 @@ CPU 使用率为相邻两次调用的差值；首次调用或间隔过短时可�
 ## 10. curl 示例
 
 ```bash
-BASE=http://192.168.168.7:18083
+BASE=http://192.168.1.10:18083
 # 登录（保存 Cookie）
 curl -s -c cj.txt -H 'content-type: application/json' \
-  -d '{"email":"admin@sun.local","password":"你的密码"}' $BASE/api/auth/login | tee login.json
+  -d '{"email":"admin@example.com","password":"你的密码"}' $BASE/api/auth/login | tee login.json
 TOKEN=$(node -e "console.log(require('./login.json').data.accessToken)")
 
 # 列出应用
@@ -272,7 +272,7 @@ curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/apps
 
 # 新建应用
 curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -d '{"name":"测试","url":"http://192.168.168.7:18080","iconType":"emoji","icon":"📡","pinToDock":true}' \
+  -d '{"name":"测试","url":"http://192.168.1.10:18080","iconType":"emoji","icon":"📡","pinToDock":true}' \
   $BASE/api/apps
 
 # 用刷新 Cookie 换新令牌

@@ -214,10 +214,10 @@ test('分组与应用 CRUD、排序、可用性探测、删除分组解除关联
   assert.equal(app1.groupId, gid);
   assert.equal(app1.status.state, 'unknown');
 
-  const a2 = await c.call('POST', '/api/apps', { body: { name: '服务 B', url: 'http://example.invalid', lanUrl: 'http://192.168.168.7:18083' } });
+  const a2 = await c.call('POST', '/api/apps', { body: { name: '服务 B', url: 'http://example.invalid', lanUrl: 'http://192.168.1.10:18083' } });
   assert.equal(a2.status, 201);
   const app2 = a2.data.data.app;
-  assert.equal(app2.lanUrl, 'http://192.168.168.7:18083');
+  assert.equal(app2.lanUrl, 'http://192.168.1.10:18083');
 
   // 手动探测：指向自身健康检查 → up
   const checked = await c.call('POST', `/api/apps/${app1.id}/check`);

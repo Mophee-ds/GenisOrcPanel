@@ -498,7 +498,7 @@ function NetworkPage({ settings, apps, onPatch }: { settings: SettingsT; apps: A
         <div className="set-desc" style={{ marginBottom: 0 }}>
           访问地址为 <code className="mono">localhost</code>、<code className="mono">127.*</code>、<code className="mono">10.*</code>、<code className="mono">192.168.*</code>、
           <code className="mono">172.16-31.*</code>、<code className="mono">*.local</code> / <code className="mono">*.lan</code> 或不含点的主机名时判定为内网环境。
-          例如在本机或局域网通过 <code className="mono">192.168.168.7:18083</code> 访问时自动使用内网地址；通过域名从外网访问时自动使用访问地址。
+          例如在本机或局域网通过 <code className="mono">192.168.1.10:18083</code> 访问时自动使用内网地址；通过域名从外网访问时自动使用访问地址。
         </div>
       </div>
 
@@ -1257,7 +1257,7 @@ function PwaPage({ showToast }: { showToast: (kind: 'info' | 'success' | 'error'
         ) : null}
         {!pwa.secure ? (
           <div className="field-hint" style={{ marginTop: 12 }}>
-            提示：Service Worker、离线缓存与安装提示需要<strong>安全上下文</strong>（<code>https://</code> 或 <code>localhost</code>）。当前通过 HTTP 访问，可改为通过反代 HTTPS 域名访问（例如 <code>https://panel.ucreate.ltd</code>）。
+            提示：Service Worker、离线缓存与安装提示需要<strong>安全上下文</strong>（<code>https://</code> 或 <code>localhost</code>）。当前通过 HTTP 访问，可改为通过反代 HTTPS 域名访问（例如 <code>https://panel.example.com</code>）。
           </div>
         ) : null}
         {pwa.secure && !pwa.canInstall && !pwa.standalone && !pwa.ios ? (

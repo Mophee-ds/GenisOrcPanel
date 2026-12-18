@@ -304,13 +304,13 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
             <label className="field-label" htmlFor="ed-url">
               访问地址
             </label>
-            <input id="ed-url" className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://192.168.168.7:8080 或 https://example.com" inputMode="url" autoCapitalize="off" spellCheck={false} />
+            <input id="ed-url" className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://192.168.1.10:8080 或 https://example.com" inputMode="url" autoCapitalize="off" spellCheck={false} />
           </div>
           <div className="field">
             <label className="field-label" htmlFor="ed-lan">
               内网地址（可选）
             </label>
-            <input id="ed-lan" className="input" value={lanUrl} onChange={(e) => setLanUrl(e.target.value)} placeholder="http://192.168.168.x:端口" inputMode="url" autoCapitalize="off" spellCheck={false} />
+            <input id="ed-lan" className="input" value={lanUrl} onChange={(e) => setLanUrl(e.target.value)} placeholder="http://192.168.1.x:端口" inputMode="url" autoCapitalize="off" spellCheck={false} />
             <div className="field-hint">当网络位置为「内网」时优先使用此地址；留空则始终使用访问地址。</div>
           </div>
           <div className="field">

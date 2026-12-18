@@ -12,10 +12,14 @@
 
 ### 测试
 - 本地 `e2e-max`（dockSize=50、1440×900）：最大化窗口 `y=30`（菜单栏底 30）、`pillTop=38`（在菜单栏下方）、`bottom=784`，悬停放大后的 Dock 图标最高点 `793`、Dock 顶 `828` → 顶部 / 底部均满足约束；悬停 Dock 最右图标放大后 `iconTop=800 > winBottom=784` 无遮挡；视口缩到 1280×720 后窗口自动重算为 `y=30 / h=574 / bottom=604 ≤ hoveredIconTop 613`；还原后恢复原位置尺寸（260,92,800×540）
-- 线上 `.7:18083` 已部署 `genisorc-panel:1.6.1`（保留 1.6.0 ~ 1.3.0 回滚）
+- 线上部署（`<server-ip>:18083`） 已部署 `genisorc-panel:1.6.1`（保留 1.6.0 ~ 1.3.0 回滚）
 
-### 文档
-- **重写 README** 作为 GitHub 项目主页：版本 / 协议 / 技术栈徽章、目录、项目简介与亮点表、界面预览（15 张截图）、功能特性（桌面与窗口 / 导航与内容管理）、技术栈、系统架构图、目录结构、三种快速开始方式、环境变量表、部署与运维、API 一览、快捷键、安全设计、测试与验证、文档索引、已知限制、路线图、参与贡献、致谢、License；敏感内网地址与域名已替换为占位符
+### 文档与开源准备
+- **重写 README** 作为 GitHub 项目主页：版本 / 协议 / 技术栈 / Star 徽章、目录、项目简介与亮点表、**GIF 交互演示**、界面预览（15 张截图）、功能特性、技术栈、系统架构图、目录结构、三种快速开始方式（Compose 构建 / GHCR 预构建镜像 / 本地开发）、环境变量表、部署与运维、API 一览、快捷键、安全设计、测试与验证、文档索引、已知限制、路线图、参与贡献、致谢、License
+- **英文 README**（`README.en.md`）：与中文版对应的完整英文说明，两版顶部互相链接
+- **交互演示 GIF**（`docs/screenshots/demo.gif`，4.3MB）：真实录屏 —— Dock 高斯放大 → 双击打开无边框浮窗 → 拖动窗口 → 点 Dock 最小化 / 还原 → 聚焦搜索 → 分组翻页 → 启动台；演示实例主机名使用 `MyNAS`
+- **脱敏**：`docs/API.md`、`docs/部署与运维.md`、`docs/CHANGELOG.md`、脚本与源码占位符中的真实内网 IP、域名、主机名、个人邮箱全部替换为 `192.168.1.10` / `<server-ip>` / `panel.example.com` / `admin@example.com` / `MyServer`；`scripts/deploy.sh` 与 `scripts/backup.sh` 的主机改为必填参数（不再硬编码默认主机），缺参时打印用法并以 2 退出
+- **GitHub 工程化**：新增 `.github/workflows/ci.yml`（后端 19 项测试 + 前端类型检查 / 构建 + Docker 构建与 `/api/health` 冒烟）、`.github/workflows/release.yml`（推 `v*` 标签 → 构建并推送 `ghcr.io/<owner>/genisorc-panel` 镜像 → 自动创建 Release）、Issue 表单（Bug / Feature）与 PR 模板
 - 新增根目录 `LICENSE`（MIT）
 
 ## v1.6.0 — 2026-12-18 — 移除搜索引擎模块 · 桌面中央聚焦搜索入口 · Webintosh macOS Sequoia 风格重塑
@@ -44,7 +48,7 @@
 ### 测试
 - 后端：`node --test test/api.test.js test/weather.test.js` **19/19 通过**（新增「searchEngine 不再返回 / 写入返回 400」断言）
 - E2E `e2e8`：settings 无 `searchEngine`、`/api/search` → 404、中央入口 1 个且旧搜索 UI 0 个、点击打开 Spotlight 并搜到「家庭影院」、Apple 菜单 / 设置 / 启动台 / 控制中心 / Dock 放大截图无报错
-- 线上 `.7:18083`：部署 `genisorc-panel:1.6.0`（保留 1.5.0 / 1.4.0 / 1.3.0 回滚）；实测壁纸 `wp-sequoia`、中央入口 1、旧搜索 UI 0、无 Google/Bing/百度文案、Spotlight 搜到 GenisOrcPanel、设置页无「默认搜索引擎」、0 报错
+- 线上部署（`<server-ip>:18083`）：部署 `genisorc-panel:1.6.0`（保留 1.5.0 / 1.4.0 / 1.3.0 回滚）；实测壁纸 `wp-sequoia`、中央入口 1、旧搜索 UI 0、无 Google/Bing/百度文案、Spotlight 搜到 GenisOrcPanel、设置页无「默认搜索引擎」、0 报错
 
 ## v1.5.0 — 2026-12-18 — PWA 支持 · 修复百度搜索被 CSP 拒绝内嵌
 
@@ -61,7 +65,7 @@
   - `usePwaInstall()` Hook：向界面暴露 `canInstall / standalone / ios / secure`
   - 系统设置新增「安装与离线」标签页（PWA 图标、状态、安装按钮、iOS/HTTP 提示、能力清单：独立窗口 / 图标 / SW 离线外壳 / 自动更新）
   - Apple 菜单在浏览器提供安装入口时显示「安装 GenisOrcPanel 应用…」
-- **兼容提示**：Service Worker 与安装提示需要安全上下文（`https://` 或 `localhost`）；通过 `http://192.168.168.7:18083` 访问时 manifest 正常、但安装与离线缓存受浏览器限制，设置页会明确提示（建议经 HTTPS 反代域名访问，如 `https://panel.ucreate.ltd`）
+- **兼容提示**：Service Worker 与安装提示需要安全上下文（`https://` 或 `localhost`）；通过 `http://<server-ip>:18083` 访问时 manifest 正常、但安装与离线缓存受浏览器限制，设置页会明确提示（建议经 HTTPS 反代域名访问，如 `https://panel.example.com`）
 
 ### 修复：搜索切换为百度后浮窗内呈「无法连接」错误页
 | 问题 | 根因 | 修复 |
@@ -72,7 +76,7 @@
 ### 测试
 - 本地 `e2e7`：manifest 返回 `200 application/manifest+json`；SW 激活并接管（`controller=true`）；缓存 `genisorc-shell-v1.5.0`（8 项）与 `genisorc-assets-v1.5.0`（CSS/JS）；CDP 可安装性检查仅剩 `in-incognito`（Playwright 无痕上下文固有提示），无 manifest/图标/SW 错误；断网刷新成功加载离线外壳（登录页 `GenisOrcPanel · Mac Edition v1.5.0`）；设置 → 安装与离线页面正常；百度搜索浮窗 `m.baidu.com/s?word=rust%20编程` 渲染标题「rust 编程 - 百度」与结果内容
 - 后端：25/25 通过；前端 `tsc --noEmit` + 构建通过
-- 线上 `.7:18083` 已部署 `genisorc-panel:1.5.0`（保留 `1.4.0` / `1.3.0` 回滚镜像）
+- 线上部署（`<server-ip>:18083`） 已部署 `genisorc-panel:1.5.0`（保留 `1.4.0` / `1.3.0` 回滚镜像）
 
 ## v1.4.0 — 2026-12-18 — 品牌统一为 GenisOrcPanel · Dock 放大不裁剪且更顺滑 · 放大镜搜索固定到 Dock
 
@@ -81,7 +85,7 @@
 - 后端：JWT issuer `genisorc-panel`、audience `genisorc-panel-web`；数据库默认文件名 `genisorc-panel.db`；迁移 SQL 注释；图标 / 探测 / 天气抓取 User-Agent 改为 `GenisOrcPanel-*`；`server` 包名 `genisorc-panel-server`
 - 部署：`docker-compose.yml` 服务名 / 容器名 / 镜像名改为 `genisorc-panel:1.4.0`，hostname 默认 `GenisOrcPanel`；`scripts/deploy.sh`、`scripts/backup.sh` 远端目录 `/opt/genisorc-panel`、备份目录 `/root/backups/genisorc-panel`、数据库 `genisorc-panel.db`
 - 文档：README、设计文档、API、部署与运维、CHANGELOG 全部改为 GenisOrcPanel
-- 线上迁移（.7）：旧部署数据一致性快照迁移到 `/opt/genisorc-panel/data/genisorc-panel.db`（保留全部应用、分组、设置、壁纸，应用「SunPanel」更名为「GenisOrcPanel」）；默认密码已重置（实际密码不在仓库中记录，管理员登录邮箱保留 `admin@sun.local`）；旧容器已停止并释放名称，旧 1.3.0 镜像重打标签为 `genisorc-panel:1.3.0` 用于回滚（旧目录与旧镜像的清理命令见《部署与运维》v1.4.0 迁移说明）
+- 线上迁移（示例服务器）：旧部署数据一致性快照迁移到 `/opt/genisorc-panel/data/genisorc-panel.db`（保留全部应用、分组、设置、壁纸，应用「SunPanel」更名为「GenisOrcPanel」）；默认密码已重置（实际密码不在仓库中记录，管理员登录邮箱保留 `admin@example.com`）；旧容器已停止并释放名称，旧 1.3.0 镜像重打标签为 `genisorc-panel:1.3.0` 用于回滚（旧目录与旧镜像的清理命令见《部署与运维》v1.4.0 迁移说明）
 
 ### 修复：Dock 放大后被裁剪、动画跳动（对应截图）
 | 问题 | 根因 | 修复 |
@@ -99,7 +103,7 @@
 ### 测试
 - 后端：**25/25 通过**（api 11 + search 6 + weather 8）
 - E2E `e2e6`：页面标题与登录页无 SunPanel 且含 GenisOrcPanel；菜单栏搜索按钮 0 个、Dock 搜索图标 1 个且可打开 Spotlight；悬停 Dock 最右图标时 `iconRight=980` 超出 Dock 右缘 `973` 仍完整可见（`overflow: visible`），放大矩阵 `1.52`、过渡 `0.2s cubic-bezier(...)`；快速扫过 Dock 无元素越界；打开系统设置窗口后 Dock 左侧出现窗口项；11 个 Dock 项时宽度 865px 适配 1024 视口
-- 线上 `.7:18083` 实测 v1.4.0（见交付总结）
+- 线上部署（`<server-ip>:18083`） 实测 v1.4.0（见交付总结）
 
 ## v1.3.0 — 2026-12-18 — 分组桌面页 · 无边框悬浮小窗 · 窗口化 Dock
 
@@ -140,7 +144,7 @@
 ### 测试
 - 后端：**25 项全部通过**（api 11 + search 6 + weather 8）
 - E2E `e2e5`（v1.3.0）：分组页头与图标、2 页翻页、拖动排序（DOM 与 API 顺序一致）、分组页「＋」添加默认分组、右键移到下一组、双击打开无边框浮窗（无标题栏、800×540）、把手折叠 64px → 悬停展开 174px、Dock 窗口项出现、Dock 点击最小化 / 再点还原、第二浮窗、把手拖动窗口位置（284,122 → 374,166）、系统设置保留标题栏并出现在 Dock、Dock 右键关闭窗口、搜索窗口为无边框浮窗 —— 全部通过
-- 线上 `.7:18083` 实测（v1.3.0）：分组页「常用服务 4」、Dock「暂无打开的窗口」、Bing 搜索浮窗 10 条结果、启动台打开 SRS 浮窗 800×540、把手 64→188、Dock 点击最小化 true / 再点 false、系统信息 NetService、活动监视器正常
+- 线上部署（`<server-ip>:18083`） 实测（v1.3.0）：分组页「常用服务 4」、Dock「暂无打开的窗口」、Bing 搜索浮窗 10 条结果、启动台打开 SRS 浮窗 800×540、把手 64→188、Dock 点击最小化 true / 再点 false、系统信息正常、活动监视器正常
 - 回归：后端搜索 / 天气 / 设置默认值断言全部通过；`tsc --noEmit` 无错误
 
 ### 修复 / 调整
@@ -180,7 +184,7 @@
 ### 测试
 - 后端测试 11 → **17 项**：新增 `test/search.test.js`（实体解码、HTML 清理、RSS 解析与非法条目过滤、limit、仅 bing 支持、缓存命中、上游 500 与抛出异常、`/api/search` 鉴权 / 校验 / 不支持引擎 / 限流端到端）；`api.test.js` 增加新设置字段默认值、部分更新与非法枚举断言
 - E2E 新增 `e2e3`：自动全屏（加载 / 首次点击 / 进入桌面）、F11 往返切换、引擎下拉 3 选项、Bing 返回 10 条结果、相同搜索仅复用 1 个窗口、Google iframe `igu=1` 地址校验、新设置项与 CC 开关、本机小组件文本断言
-- 线上实测（.7:18083）：登录页加载无手势 `fullscreen=false` → 首次点击输入框 `true` → 桌面 `true`；Bing 搜索 10 条（首条「Rust 程序设计语言」）；本机组件显示 Windows / Chrome 158 / 12 线程 / 60 FPS / 4g 网络；原有系统信息 / 活动监视器 / iframe 测试全部通过
+- 线上实测（示例服务器:18083）：登录页加载无手势 `fullscreen=false` → 首次点击输入框 `true` → 桌面 `true`；Bing 搜索 10 条（首条「Rust 程序设计语言」）；本机组件显示 Windows / Chrome 158 / 12 线程 / 60 FPS / 4g 网络；原有系统信息 / 活动监视器 / iframe 测试全部通过
 - 回归：旧版 `e2e`、`e2e2` 全部通过（无破坏）
 
 ### 修复
@@ -258,11 +262,11 @@
 | E2E 首次点击编辑器保存超时 | 同「窗口被 Dock 遮挡」 | 同上 |
 | 部署脚本 Windows 路径下私钥读取被拒 | `SSH_KEY` 传 POSIX 路径 | 文档说明使用 `cygpath -w` 或直接配置 `~/.ssh/config` |
 | `HEAD /` 等探测请求返回 404 | SPA 回退仅处理 GET | 静态托管回退同时接受 GET / HEAD |
-| 容器内主机名显示为容器 ID（如 `8ee4489c2ee7`） | `os.hostname()` 取 UTS 主机名 | compose 新增 `hostname: ${PANEL_HOSTNAME:-GenisOrcPanel}`，.7 的 `.env` 设 `PANEL_HOSTNAME=NetService` |
+| 容器内主机名显示为容器 ID（如 `8ee4489c2ee7`） | `os.hostname()` 取 UTS 主机名 | compose 新增 `hostname: ${PANEL_HOSTNAME:-GenisOrcPanel}`，`.env` 设 `PANEL_HOSTNAME=<主机名>` |
 | 小组件「已运行 2 天 18 小时」折行 | 网络速率 + 时长超出 262px 卡片宽度 | 文案精简为「运行 …」+ `white-space: nowrap` + 间距 10px |
 | 备份脚本 `VACUUM INTO` 报 `unable to open database file` | 远程脚本多层引号转义后 SQL 路径变成三重单引号 | 改用 `String.fromCharCode(39)` 拼接 SQL 引号，实测生成 4.2KB 备份包（db + wallpapers + .env + compose） |
 | `HEAD /` 等探测请求返回 404 | SPA 回退仅处理 GET | 静态托管回退同时接受 GET / HEAD |
-| 容器内主机名显示为容器 ID（如 `8ee4489c2ee7`） | `os.hostname()` 取 UTS 主机名 | compose 新增 `hostname: ${PANEL_HOSTNAME:-GenisOrcPanel}`，.7 的 `.env` 设 `PANEL_HOSTNAME=NetService` |
+| 容器内主机名显示为容器 ID（如 `8ee4489c2ee7`） | `os.hostname()` 取 UTS 主机名 | compose 新增 `hostname: ${PANEL_HOSTNAME:-GenisOrcPanel}`，`.env` 设 `PANEL_HOSTNAME=<主机名>` |
 | 小组件「已运行 2 天 18 小时」折行 | 网络速率 + 时长超出 262px 卡片宽度 | 文案精简为「运行 …」+ `white-space: nowrap` + 间距 10px |
 | 备份脚本 `VACUUM INTO` 报 `unable to open database file` | 远程脚本多层引号转义后 SQL 路径变成三重单引号 | 改用 `String.fromCharCode(39)` 拼接 SQL 引号，实测生成 4.2KB 备份包（db + wallpapers + .env + compose） |
 

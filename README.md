@@ -11,14 +11,23 @@
 [![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
 [![Docker](https://img.shields.io/badge/Docker-single%20container-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
 [![PWA](https://img.shields.io/badge/PWA-installable-5E5CE6?style=flat-square)](web/public/manifest.webmanifest)
+[![Stars](https://img.shields.io/github/stars/Mophee-ds/GenisOrcPanel?style=flat-square&logo=github)](https://github.com/Mophee-ds/GenisOrcPanel/stargazers)
+[![Issues](https://img.shields.io/github/issues/Mophee-ds/GenisOrcPanel?style=flat-square)](https://github.com/Mophee-ds/GenisOrcPanel/issues)
 
 纯自托管 · 零外部依赖 · 单容器部署 · 多账号完全隔离 · 支持安装为 PWA
 
 界面风格参考 [Webintosh](https://github.com/Mengobs/Webintosh) 的 macOS Sequoia 视觉语言
 
+**简体中文** · [English](README.en.md)
+
+<img src="docs/screenshots/demo.gif" alt="GenisOrcPanel 交互演示：Dock 放大、无边框浮窗、窗口化 Dock、Spotlight、分组翻页、启动台" width="100%" />
+
 <img src="docs/screenshots/99-live-v16-desktop.png" alt="GenisOrcPanel 桌面总览" width="100%" />
 
 </div>
+
+> 🎬 上方为真实录屏（GIF）：Dock 高斯放大 → 双击打开无边框浮窗 → 拖动窗口 → 点击 Dock 最小化 / 还原 → 聚焦搜索 → 分组翻页 → 启动台。
+> 如果这个项目对你有帮助，欢迎点一个 ⭐ **Star**，也欢迎提 Issue 交流。
 
 ---
 
@@ -227,7 +236,7 @@ panel/
 
 ## 🚀 快速开始
 
-### 方式一：Docker Compose（推荐）
+### 方式一：Docker Compose（本地构建）
 
 ```bash
 git clone https://github.com/Mophee-ds/GenisOrcPanel.git
@@ -243,7 +252,19 @@ docker compose up -d --build
 
 访问 `http://<服务器IP>:18083`，首次打开会进入**创建管理员**引导页（创建完成后建议立即在「系统设置 → 账户」修改为强密码）。
 
-### 方式二：本地开发
+### 方式二：拉取预构建镜像（GHCR，免构建）
+
+```bash
+docker run -d --name genisorc-panel --restart unless-stopped \
+  -p 18083:8080 \
+  -e JWT_SECRET="$(openssl rand -hex 32)" \
+  -v /opt/genisorc-panel/data:/app/data \
+  ghcr.io/mophee-ds/genisorc-panel:1.6.1
+```
+
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.1`，直接 `docker compose pull && docker compose up -d`。
+
+### 方式三：本地开发
 
 ```bash
 # 终端 1：后端（http://127.0.0.1:8080）
@@ -449,6 +470,14 @@ cd web && npx tsc --noEmit && npm run build
 - 以及所有自托管社区的开源项目与贡献者
 
 ---
+
+## ⭐ Star 趋势
+
+如果 GenisOrcPanel 对你的 NAS 有帮助，点个 Star 就是最大的支持；也欢迎在 [Discussions](https://github.com/Mophee-ds/GenisOrcPanel/discussions) 展示你的桌面。
+
+<a href="https://www.star-history.com/#Mophee-ds/GenisOrcPanel&type=Date">
+  <img src="https://api.star-history.com/svg?repos=Mophee-ds/GenisOrcPanel&type=Date" alt="Star History Chart" width="70%" />
+</a>
 
 ## 📄 License
 

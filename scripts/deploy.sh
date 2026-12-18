@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================
 # GenisOrcPanel — 一键部署到远程 Docker 主机
-# 用法: scripts/deploy.sh [user@host]
-#   默认: root@192.168.168.7（需已配置 SSH 密钥免密登录）
+# 用法: scripts/deploy.sh <user@host>
+#   需已配置 SSH 密钥免密登录；主机为必填参数（也可用环境变量 HOST）
 #   可通过环境变量 REMOTE_DIR 覆盖远端目录（默认 /opt/genisorc-panel）
 # ============================================================
 set -euo pipefail
 
-HOST="${1:-root@192.168.168.7}"
+HOST="${1:-${HOST:-}}"
+if [ -z "$HOST" ]; then
+  echo "用法: scripts/deploy.sh <user@host>   （例如 scripts/deploy.sh root@192.168.1.10）" >&2
+  exit 2
+fi
 # 可选：SSH_KEY=/path/to/private_key 指定登录密钥
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new)
 [ -n "${SSH_KEY:-}" ] && SSH_OPTS+=(-i "${SSH_KEY}")

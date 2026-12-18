@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags-ignore: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server tests (node:test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install dependencies
+        run: cd server && npm ci --no-audit --no-fund
+      - name: Run tests
+        run: cd server && npm test
+
+  web:
+    name: Web typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: cd web && npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: cd web && npx tsc --noEmit
+      - name: Build
+        run: cd web && npm run build
+
+  docker:
+    name: Docker build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: genisorc-panel:ci
+      - name: Smoke test image
+        run: |
+          docker run -d --name sp-ci -p 18083:8080 \
+            -e JWT_SECRET="$(openssl rand -hex 32)" \
+            genisorc-panel:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:18083/api/health; then echo; break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:18083/api/health > /dev/null
+          curl -sfI http://127.0.0.1:18083/ | head -n 1
+          docker rm -f sp-ci

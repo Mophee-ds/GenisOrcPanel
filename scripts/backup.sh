@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # ============================================================
 # GenisOrcPanel — 备份远端数据（SQLite 一致性快照 + 壁纸 + .env）
-# 用法: scripts/backup.sh [user@host]
+# 用法: scripts/backup.sh <user@host>
 # 备份位置: 远端 /root/backups/genisorc-panel/genisorc-panel-<时间戳>.tar.gz
 # ============================================================
 set -euo pipefail
 
-HOST="${1:-root@192.168.168.7}"
+HOST="${1:-${HOST:-}}"
+if [ -z "$HOST" ]; then
+  echo "用法: scripts/backup.sh <user@host>   （例如 scripts/backup.sh root@192.168.1.10）" >&2
+  exit 2
+fi
 # 可选：SSH_KEY=/path/to/private_key 指定登录密钥
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new)
 [ -n "${SSH_KEY:-}" ] && SSH_OPTS+=(-i "${SSH_KEY}")
