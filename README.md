@@ -274,7 +274,7 @@ cd server && npm install && PORT=8080 DATA_DIR=./data WEB_DIST=../web/dist JWT_S
 cd web && npm install && npm run dev
 ```
 
-### 方式三：直接运行（无 Docker）
+### 方式四：直接运行（无 Docker）
 
 ```bash
 cd web && npm install && npm run build      # 产出 web/dist
