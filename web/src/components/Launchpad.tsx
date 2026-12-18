@@ -59,7 +59,7 @@ export default function Launchpad({ apps, groups, onOpenApp, onNewApp, onClose }
         ) : (
           <div className="lp-grid">
             {list.map((app) => (
-              <button key={app.id} className="lp-item" onClick={() => onOpenApp(app)} title={`${app.name} · ${app.openMode === 'iframe' ? '内嵌窗口' : app.openMode === 'new' ? '新标签页' : '当前页打开'}`}>
+              <button key={app.id} className="lp-item" onClick={() => onOpenApp(app)} title={`${app.name} · 点击以浮窗打开`}>
                 <AppIcon name={app.name} iconType={app.iconType} icon={app.icon} color={app.color} size={74} status={app.monitor ? app.status.state : undefined} />
                 <span className="lp-label">{app.name}</span>
               </button>

@@ -4,7 +4,7 @@
 
 **把 NAS 与自托管服务装进一块 macOS 风格桌面的自托管导航面板**
 
-[![Version](https://img.shields.io/badge/version-v1.6.2-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.3-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -259,10 +259,10 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.2
+  ghcr.io/mophee-ds/genisorc-panel:1.6.3
 ```
 
-> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.2`，直接 `docker compose pull && docker compose up -d`。
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.3`，直接 `docker compose pull && docker compose up -d`。
 
 ### 方式三：本地开发
 
@@ -358,7 +358,7 @@ bash scripts/backup.sh root@<服务器IP>
 | | `GET /api/wallpapers/img/:token` | 公开读取壁纸图片（128 位随机 token，不可枚举） |
 | 系统 | `GET /api/health` · `GET /api/ready` | 健康检查 / 就绪检查 |
 | | `GET /api/system` | 服务器 CPU / 内存 / 磁盘 / 网络速率 / 运行时长 |
-| | `GET /api/icon?url=` | 抓取站点 favicon（SSRF 防护） |
+| | `GET /api/icon?url=` | 抓取站点 favicon（仅 http/https、重定向 ≤4 次、上限 300KB、4.5s 超时） |
 | 天气 | `GET /api/weather?city=&tz=` | 实时天气 + 3 天预报（Open-Meteo；限流 60 次 / 分钟 / 用户） |
 | 用户 | `GET /api/users` · `POST /api/users` · `DELETE /api/users/:id` | 管理员管理成员 |
 
@@ -387,7 +387,7 @@ bash scripts/backup.sh root@<服务器IP>
 - **限流**：登录 10 次 / 5 分钟 / IP、敏感操作 20 次 / 5 分钟、天气查询 60 次 / 分钟 / 用户
 - **响应与错误**：统一 `{ ok, data }` / `{ ok, error }` 结构；未知错误不泄露堆栈
 - **安全响应头**：CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`；API 响应 `Cache-Control: no-store`
-- **上传与公开资源**：壁纸通过 128 位随机 token 公开读取（不可枚举）；上传校验真实文件头（magic bytes）与 8MB 上限；favicon 抓取限制协议 / 大小 / 超时
+- **上传与公开资源**：壁纸通过 128 位随机 token 公开读取（不可枚举）；上传校验真实文件头（magic bytes）与 8MB 上限；favicon 抓取限制协议 / 大小 / 超时（为支持内网应用图标，不限制内网地址）
 - **运行时**：结构化 JSON 日志 + 请求 ID（`X-Request-Id`），敏感字段自动脱敏；容器以非 root（`node`）运行、`no-new-privileges`、Docker `HEALTHCHECK`
 
 ---
@@ -414,7 +414,7 @@ cd web && npx tsc --noEmit && npm run build
 | [docs/设计文档.md](docs/设计文档.md) | 需求与定位、桌面 / 窗口 / Dock / 搜索 / 分组页 / 天气 / 分组桌面页 / PWA / Webintosh 风格体系、后端架构、数据模型、交互细节 |
 | [docs/API.md](docs/API.md) | 全部接口的请求参数、响应字段、错误码与限流说明 |
 | [docs/部署与运维.md](docs/部署与运维.md) | 部署步骤、环境变量、反向代理 / HTTPS、升级与回滚、备份恢复、日志与排障 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.2）：新增、修复根因表、测试与迁移记录 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.3）：新增、修复根因表、测试与迁移记录 |
 | [docs/screenshots/](docs/screenshots) | 各版本界面截图 |
 
 ---

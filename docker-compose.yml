@@ -1,7 +1,7 @@
 services:
   genisorc-panel:
     build: .
-    image: genisorc-panel:1.6.2
+    image: genisorc-panel:1.6.3
     container_name: genisorc-panel
     # 主机名（用于「系统状态」小组件 / 系统信息展示；默认取 .env 的 PANEL_HOSTNAME）
     hostname: "${PANEL_HOSTNAME:-GenisOrcPanel}"

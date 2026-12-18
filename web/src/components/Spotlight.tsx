@@ -109,7 +109,7 @@ export default function Spotlight({ apps, groups, net, actions, onOpenApp, onClo
             spellCheck={false}
             autoComplete="off"
           />
-          {q ? <kbd>Esc 清除</kbd> : null}
+          {q ? <kbd>Esc 关闭</kbd> : null}
         </div>
         <div className="spot-results" ref={listRef}>
           {rows.length === 0 ? (

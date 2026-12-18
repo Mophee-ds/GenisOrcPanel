@@ -33,7 +33,7 @@ export function createApp(config, overrides = {}) {
   const settingsService = createSettingsService({ repos });
   const wallpapersService = createWallpapersService({ repos, config });
   const systemService = createSystemService({ dataDir: config.dataDir });
-  const usersService = createUsersService({ repos });
+  const usersService = createUsersService({ repos, config });
   const weatherService = createWeatherService({ logger, fetchImpl: overrides.fetchImpl });
   const auth = createAuthMiddleware({ authService, repos });
 

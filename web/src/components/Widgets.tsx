@@ -103,7 +103,7 @@ export default function Widgets({ now, system, systemError, weather, weatherErro
                   <i
                     style={{
                       width: `${Math.min(100, system.memory.percent)}%`,
-                      background: system.memory.percent > 85 ? '#ff453a' : '#0a84ff',
+                      background: system.memory.percent > 85 ? '#ff453a' : 'var(--accent)',
                     }}
                   />
                 </div>

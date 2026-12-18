@@ -4,7 +4,7 @@
 
 **A macOS-style, self-hosted navigation dashboard for your NAS & homelab services.**
 
-[![Version](https://img.shields.io/badge/version-v1.6.2-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.3-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -214,7 +214,7 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.2
+  ghcr.io/mophee-ds/genisorc-panel:1.6.3
 ```
 
 ### Option C — Local development
@@ -270,7 +270,7 @@ Unified envelope `{ "ok": true, "data": ... }` / `{ "ok": false, "error": { "cod
 | Groups | `GET /api/groups`, `POST /api/groups`, `PATCH /api/groups/:id`, `DELETE /api/groups/:id`, `POST /api/groups/reorder` | Deleting a group moves apps to "Ungrouped" |
 | Settings | `GET /api/bootstrap`, `GET /api/settings`, `PATCH /api/settings` | Strict allow-list |
 | Wallpapers | `GET /api/wallpapers`, `POST /api/wallpapers`, `DELETE /api/wallpapers/:id`, `GET /api/wallpapers/img/:token` | Upload ≤ 8MB (PNG/JPG/WebP, magic-byte checked); public read via random token |
-| System | `GET /api/health`, `GET /api/ready`, `GET /api/system`, `GET /api/icon?url=` | favicon proxy with SSRF guards |
+| System | `GET /api/health`, `GET /api/ready`, `GET /api/system`, `GET /api/icon?url=` | favicon proxy: http/https only, ≤4 redirects, 300KB cap, 4.5s timeout |
 | Weather | `GET /api/weather?city=&tz=` | Open-Meteo; 60 req / min / user |
 | Users | `GET /api/users`, `POST /api/users`, `DELETE /api/users/:id` | Admin only |
 
@@ -325,7 +325,7 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 | [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / group pages / weather / PWA / Webintosh styling, backend architecture, data model |
 | [docs/API.md](docs/API.md) | Endpoint reference: parameters, response fields, error codes, rate limits |
 | [docs/部署与运维.md](docs/部署与运维.md) | Deployment, reverse proxy / HTTPS, upgrade & rollback, backup & restore, troubleshooting |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.2) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.3) |
 
 ---
 

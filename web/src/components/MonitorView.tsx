@@ -82,7 +82,7 @@ export default function MonitorView({ system }: Props) {
             {system ? `${formatBytes(system.memory.usedBytes)} / ${formatBytes(system.memory.totalBytes)}` : '—'}
           </div>
           <div className="mon-bar">
-            <i style={{ width: `${system?.memory.percent ?? 0}%`, background: (system?.memory.percent ?? 0) > 85 ? '#ff453a' : '#0a84ff' }} />
+            <i style={{ width: `${system?.memory.percent ?? 0}%`, background: (system?.memory.percent ?? 0) > 85 ? '#ff453a' : 'var(--accent)' }} />
           </div>
         </div>
 

@@ -39,7 +39,9 @@ export default function Window({ win, active, frameless = false, children, actio
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const x = Math.min(vw - 140, Math.max(0, d.rect.x + e.clientX - d.px));
-    const y = Math.min(vh - bottomReserve - 46, Math.max(MENUBAR, d.rect.y + e.clientY - d.py));
+    // 窗口整体不低于 Dock 让位线（窗口高于可用区时以顶部菜单栏为下限）
+    const maxY = Math.max(MENUBAR, vh - bottomReserve - d.rect.h - 6);
+    const y = Math.min(maxY, Math.max(MENUBAR, d.rect.y + e.clientY - d.py));
     onRectChange(win.id, { ...d.rect, x, y });
   }
   function endDrag(e: ReactPointerEvent<HTMLDivElement>) {

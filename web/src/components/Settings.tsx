@@ -435,7 +435,7 @@ function DesktopPage({ settings, onPatch, showToast }: { settings: SettingsT; on
           </div>
         </div>
         <div className="row">
-          <div className="row-title">切换浅色 / 深色</div>
+          <div className="row-title">锁定屏幕</div>
           <div className="row-value">
             <kbd>⌘</kbd>
             <span className="muted">/</span>
@@ -632,11 +632,16 @@ function AppsPage({
   }
 
   async function moveApp(id: number, dir: -1 | 1) {
-    const idx = apps.findIndex((a) => a.id === id);
+    // 在当前筛选结果内交换相邻项，再按「筛选集合占据原槽位」的方式回写全局顺序
+    const list = filtered;
+    const idx = list.findIndex((a) => a.id === id);
     const target = idx + dir;
-    if (idx < 0 || target < 0 || target >= apps.length) return;
-    const next = [...apps];
-    [next[idx], next[target]] = [next[target], next[idx]];
+    if (idx < 0 || target < 0 || target >= list.length) return;
+    const nextFiltered = [...list];
+    [nextFiltered[idx], nextFiltered[target]] = [nextFiltered[target], nextFiltered[idx]];
+    const ids = new Set(nextFiltered.map((a) => a.id));
+    let k = 0;
+    const next = apps.map((a) => (ids.has(a.id) ? nextFiltered[k++] : a));
     onSetApps(next);
     try {
       const res = await dataApi.reorderApps(next.map((a) => a.id));
@@ -841,11 +846,32 @@ function AccountPage({ user, onSetUser, onLogout, showToast }: { user: User; onS
   const [name, setName] = useState(user.name);
   const [color, setColor] = useState(user.avatarColor);
   const [savingProfile, setSavingProfile] = useState(false);
+  const colorSavingRef = useRef(false);
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pwBusy, setPwBusy] = useState(false);
+
+  /** 头像颜色：点击色块即时保存并同步到全局用户态（无需再点「保存资料」） */
+  async function applyColor(c: string) {
+    if (c === color || colorSavingRef.current) return;
+    const prev = user.avatarColor;
+    colorSavingRef.current = true;
+    setColor(c);
+    onSetUser({ ...user, avatarColor: c });
+    try {
+      const res = await authApi.updateMe({ avatarColor: c });
+      onSetUser(res.user);
+      showToast('success', '头像颜色已更新');
+    } catch (e) {
+      setColor(prev);
+      onSetUser({ ...user, avatarColor: prev });
+      showToast('error', '头像颜色保存失败', errMsg(e));
+    } finally {
+      colorSavingRef.current = false;
+    }
+  }
 
   async function saveProfile() {
     if (!name.trim()) {
@@ -910,7 +936,7 @@ function AccountPage({ user, onSetUser, onLogout, showToast }: { user: User; onS
             <span className="field-label">头像颜色</span>
             <div className="swatches">
               {ACCENT_COLORS.map((c) => (
-                <button key={c} className={cx('swatch', color === c && 'on')} style={{ background: c, color: c }} onClick={() => setColor(c)} aria-label={`头像颜色 ${c}`} />
+                <button key={c} className={cx('swatch', color === c && 'on')} style={{ background: c, color: c }} onClick={() => void applyColor(c)} aria-label={`头像颜色 ${c}`} />
               ))}
             </div>
           </div>
