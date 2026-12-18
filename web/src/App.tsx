@@ -922,7 +922,7 @@ export default function App() {
     [quickUpdateApp, groups, showToast],
   );
 
-  /** 桌面分组页内拖动排序：把本页新顺序写回全局顺序并持久化 */
+  /** 右侧分组列表内拖动排序：把本组新顺序写回全局顺序并持久化 */
   const reorderDesktopApps = useCallback(
     (ordered: AppItem[]) => {
       setApps((prev) => {
@@ -987,7 +987,7 @@ export default function App() {
       { type: 'item', label: '编辑应用…', icon: <Pencil size={14} />, onClick: () => openEditor(app) },
       { type: 'separator' },
     ];
-    // 移动到其他分组页
+    // 移动到其他分组
     const gIdx = groups.findIndex((g) => g.id === app.groupId);
     if (gIdx >= 0) {
       if (gIdx > 0) items.push({ type: 'item', label: `移到上一组：${groups[gIdx - 1].name}`, onClick: () => void moveAppToGroup(app.id, groups[gIdx - 1].id) });
@@ -1142,6 +1142,9 @@ export default function App() {
             }}
             onAdd={(gid) => openEditor(null, gid)}
             onReorder={reorderDesktopApps}
+            onSetGroups={setGroups}
+            onSetApps={setApps}
+            showToast={showToast}
           />
         ) : null}
 

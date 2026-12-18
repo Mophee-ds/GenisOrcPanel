@@ -366,61 +366,38 @@ body {
   );
 }
 
-/* ---------- 桌面分组页（浅色玻璃胶囊 + Webintosh 图标文字） ---------- */
-.dp-head {
-  height: 28px;
-  border-radius: 10px;
-  background: rgba(246, 246, 246, 0.3);
+/* ---------- 桌面分组导航（Webintosh 浅色玻璃 + 行列表） ---------- */
+.dp-sidebar,
+.dp-list {
+  border-radius: 12px;
+  background: rgba(246, 246, 246, 0.26);
   -webkit-backdrop-filter: blur(36px) saturate(1.6);
   backdrop-filter: blur(36px) saturate(1.6);
   border: 0.5px solid rgba(255, 255, 255, 0.28);
-  color: #fff;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
 }
-.desktop[data-tone='light'] .dp-head {
+.desktop[data-tone='light'] .dp-sidebar,
+.desktop[data-tone='light'] .dp-list {
   background: rgba(246, 246, 246, 0.62);
   border-color: rgba(255, 255, 255, 0.6);
-  color: rgba(0, 0, 0, 0.86);
-  text-shadow: none;
 }
-.dp-nav-btn {
-  border-radius: 5px;
+.dp-side-head,
+.dp-list-title,
+.dp-group-row:not(.on) .dp-group-name,
+.dp-row:not(.selected) .dp-row-name,
+.dp-list-empty {
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.33);
 }
-.dp-icons .desk-icon .desk-label,
-.dp-add .desk-label {
-  font-size: 13px;
-  font-weight: 500;
-  text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.33), 1px 1px 3px rgba(0, 0, 0, 0.33);
-  padding: 2px 4px;
-}
-.dp-add .dp-add-ic {
-  border: 1.5px dashed rgba(255, 255, 255, 0.66) !important;
-  background: rgba(22, 22, 28, 0.28) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
-  color: #fff !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-}
-.dp-add:hover .dp-add-ic {
-  background: rgba(255, 255, 255, 0.22) !important;
-  border-color: rgba(255, 255, 255, 0.88) !important;
-  color: #fff !important;
-}
-.desktop[data-tone='light'] .dp-add .dp-add-ic {
-  background: rgba(246, 246, 246, 0.56) !important;
-  border-color: rgba(0, 0, 0, 0.3) !important;
-  color: #1d1d1f !important;
-}
-.dp-add .desk-label {
-  color: #fff;
-  text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.33), 1px 1px 3px rgba(0, 0, 0, 0.33);
-}
-.desktop[data-tone='light'] .dp-add .desk-label {
-  color: #1d1d1f;
+.desktop[data-tone='light'] .dp-side-head,
+.desktop[data-tone='light'] .dp-list-title,
+.desktop[data-tone='light'] .dp-group-row:not(.on) .dp-group-name,
+.desktop[data-tone='light'] .dp-row:not(.selected) .dp-row-name,
+.desktop[data-tone='light'] .dp-list-empty {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
-.dp-icons .desk-icon .app-icon {
+.dp-group-row.on,
+.dp-row.selected { background: var(--accent); }
+.dp-row .app-icon {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.26), 0 8px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 

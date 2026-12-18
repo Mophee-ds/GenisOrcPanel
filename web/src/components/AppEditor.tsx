@@ -7,7 +7,7 @@ import AppIcon from './AppIcon';
 
 interface Props {
   app: AppItem | null;
-  /** 新建时的默认分组（从桌面某个分组页的「添加」进入时带入） */
+  /** 新建时的默认分组（从桌面某个分组的「添加」入口进入时带入） */
   defaultGroupId?: number | null;
   groups: Group[];
   onGroupCreated: (g: Group) => void;
@@ -220,7 +220,7 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
           {isNew ? '新建应用' : '编辑应用'}
         </div>
         <div className="set-desc" style={{ marginBottom: 0 }}>
-          {isNew ? '填写应用信息，保存后会出现在对应分组页、启动台与聚焦搜索中；打开时以无边框小窗浮于桌面顶部。' : '修改应用的外观、地址与所属分组页。'}
+          {isNew ? '填写应用信息，保存后会出现在左侧分组对应的右侧列表、启动台与聚焦搜索中；打开时以无边框小窗浮于桌面顶部。' : '修改应用的外观、地址与所属分组。'}
         </div>
       </div>
 
@@ -427,7 +427,7 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
         <div className="row">
           <div>
             <div className="row-title">在桌面显示图标</div>
-            <div className="row-sub">显示在所属分组的桌面页中，双击以浮窗打开；可拖动调整位置</div>
+            <div className="row-sub">显示在所属分组的右侧列表中，双击以浮窗打开；可拖动调整顺序</div>
           </div>
           <button type="button" className={cx('switch', showOnDesktop && 'on')} role="switch" aria-checked={showOnDesktop} onClick={() => setShowOnDesktop((v) => !v)} />
         </div>

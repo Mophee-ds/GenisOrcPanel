@@ -4,7 +4,7 @@
 
 **A macOS-style, self-hosted navigation dashboard for your NAS & homelab services.**
 
-[![Version](https://img.shields.io/badge/version-v1.6.5-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.7.0-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -19,13 +19,13 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 
 [简体中文](README.md) · **English**
 
-<img src="docs/screenshots/demo.gif" alt="GenisOrcPanel demo: Dock magnification, frameless floating window, window-based Dock, Spotlight, group pages, Launchpad" width="100%" />
+<img src="docs/screenshots/demo.gif" alt="GenisOrcPanel demo: Dock magnification, frameless floating window, window-based Dock, Spotlight, group browsing, Launchpad" width="100%" />
 
 <img src="docs/screenshots/99-live-v16-desktop.png" alt="GenisOrcPanel desktop" width="100%" />
 
 </div>
 
-> 🎬 Live capture (GIF): Dock magnification → open a frameless window → drag it → click Dock to minimize / restore → Spotlight → group pages → Launchpad.
+> 🎬 Live capture (GIF): Dock magnification → open a frameless window → drag it → click Dock to minimize / restore → Spotlight → group browsing → Launchpad.
 > If this project helps you, please consider giving it a ⭐ **Star**!
 
 ---
@@ -73,7 +73,7 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 |---|---|
 | 🖥️ **Real macOS desktop feel** | Glass menu bar & Dock, squircle icons, traffic lights, distance-based Dock magnification, Sequoia forest wallpaper, Inter font |
 | 🪟 **Frameless floating windows** | Every link opened via the panel runs in an iframe window pinned on top; drag, resize, maximize, minimize to Dock |
-| 📂 **Grouped desktop pages** | Apps are paginated by group; drag to reorder, right-click to move across groups, "+" tile adds into the current group |
+| 📂 **Two-column group navigation** | All groups stay in a vertical left sidebar (click to switch, drag to reorder, right-click to manage, create at the bottom); the right pane lists that group's apps top-down in compact rows (28px icon + name + description), double-click to open, drag to reorder, "+" entry at the end |
 | 🔍 **Spotlight search** | Open from the centered magnifier entry, the pinned Dock magnifier, or `Ctrl/⌘+K`; search apps and quick actions |
 | 🪟 **Window-based Dock** | The Dock only lists currently open windows; click to toggle between "minimized to bottom" and "restored & focused" |
 | 📊 **Live widgets** | Clock with real-time weather; server CPU / RAM / disk / network; local machine status (FPS / JS heap / network / battery) |
@@ -95,9 +95,9 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 |---|---|
 | <img src="docs/screenshots/65-frameless-window.png" width="100%" /> | <img src="docs/screenshots/67-two-frameless-windows.png" width="100%" /> |
 
-| Grouped desktop pages | Icon context menu |
+| Two-column group navigation | Icon context menu |
 |---|---|
-| <img src="docs/screenshots/60-desktop-group-pages.png" width="100%" /> | <img src="docs/screenshots/64-icon-context-menu.png" width="100%" /> |
+| <img src="docs/screenshots/115-group-nav-dual-column.png" width="100%" /> | <img src="docs/screenshots/64-icon-context-menu.png" width="100%" /> |
 
 | Dock magnification | Clock widget with live weather |
 |---|---|
@@ -136,12 +136,12 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 | **Window-based Dock** | **Lists only open windows** in creation order, with icons matched by window type; **click toggles minimize ↔ restore & focus** (solid dot = visible, hollow dot = minimized); right-click to minimize/restore/open in new tab/close; right of the divider: **Search / Launchpad / Activity Monitor / Settings / Add app**; distance-based Gaussian magnification, glass tooltips, bounce on open, optional auto-hide, 44–80px size with automatic downscaling for narrow viewports, **magnification never clipped** |
 | **Frameless floating windows** | Every link opened from the panel (desktop icon, Launchpad, Spotlight, context menu) opens as a frameless floating window pinned on top: 800×540 default, 16px radius, no native title bar; a three-dot pill at the top-left expands on hover to show the title and "Open in browser", drag to move, double-click to maximize; bottom-right resize grip; if a site refuses embedding, a hint bar with "Open in new tab" appears after 7 seconds |
 | **Standard windows** | Settings / App editor / Activity Monitor / About keep a macOS title bar with traffic lights; all windows support drag, resize, double-click maximize/restore, minimize to Dock, click-to-focus; **maximized windows are strictly constrained between the menu bar and the Dock** (including Dock hover growth) and re-flow when the viewport or Dock size changes |
-| **Grouped desktop pages** | Desktop icons paginate by group: header pill (color dot, group name, count, prev/next, clickable page dots), each page showing apps with "show on desktop" in that group, ending with a "+" tile that creates a new app in the current group; drag icons to reorder (tilted ghost + drop highlight), right-click to move to prev/next group or "ungrouped"; group order = page order |
+| **Two-column group navigation** | A left sidebar lists all groups top-down (color dot + name + count, active group highlighted); clicking switches the right pane, which lists that group's "show on desktop" apps top-down in compact rows (28px icon + name + description, 44px row, scrolls inside the pane). Double-click / Enter opens a floating window; drag to reorder (ghost + drop highlight); right-click app menu; "+" entry at the end carries the current group. The sidebar supports drag reordering, a right-click menu (create / rename / recolor / move up-down / delete) and a bottom "+ New group" form |
 | **Widgets** | Top-right: **Clock + live weather**, **Server status** (CPU / RAM / disk bars, live up/down rates, uptime, refreshed every 3s), **Local machine status** (OS, browser version, resolution, logical cores, live FPS, page JS heap, network type / downlink / RTT, battery / power, timezone — collected purely client-side, never uploaded) |
 | **Launchpad** | Fullscreen glass app grid with search filter and quick add |
 | **Spotlight** | Search apps (name / description / URL / group) + 10 quick actions; `↑↓` to select, `Enter` to run, `Esc` or click-outside to close |
 | **Control Center** | Network location, light/dark/auto theme, 12 accent colors, wallpaper thumbnails & upload, Dock size, auto-hide, desktop icons & widget toggles, lock screen / settings |
-| **Context menus** | Desktop blank area (new app, Launchpad, Settings, cycle wallpaper, hide widgets/icons, close all windows, lock), group page blank area ("New app in 'Group'…" + desktop items), desktop icon (open, open in new tab, edit, move across groups, hide from desktop, delete), Dock window item (restore/minimize, open in new tab, close) |
+| **Context menus** | Desktop blank area (new app, Launchpad, Settings, cycle wallpaper, hide widgets/icons, close all windows, lock), group navigation blank area ("New app in 'Group'…" + desktop items), desktop icon (open, open in new tab, edit, move across groups, hide from desktop, delete), Dock window item (restore/minimize, open in new tab, close) |
 | **Login / lock / setup** | Blurred wallpaper + clock + avatar + capsule password field; first-run wizard creates the admin; `Ctrl/⌘+Shift+L` locks, enter password to unlock |
 | **Themes** | Full dark & light token sets; "auto" follows `prefers-color-scheme`; reduced-motion option |
 | **PWA** | `manifest.webmanifest` + Service Worker: installable standalone app (Windows / macOS / Chrome / Edge / Android; iOS via Share → Add to Home Screen), cached offline shell, 192/512/maskable/apple-touch icons, install button & status in Settings → Install & Offline, auto-reload on SW update |
@@ -219,7 +219,7 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.5
+  ghcr.io/mophee-ds/genisorc-panel:1.7.0
 ```
 
 ### Option C — Local development
@@ -327,10 +327,10 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 | Document | Contents |
 |---|---|
 | [README.md](README.md) | Full project documentation in Chinese (most detailed) |
-| [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / group pages / weather / PWA / Webintosh styling, backend architecture, data model |
+| [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / two-column group navigation / weather / PWA / Webintosh styling, backend architecture, data model |
 | [docs/API.md](docs/API.md) | Endpoint reference: parameters, response fields, error codes, rate limits |
 | [docs/部署与运维.md](docs/部署与运维.md) | Deployment, reverse proxy / HTTPS, upgrade & rollback, backup & restore, troubleshooting |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.5) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.7.0) |
 
 ---
 
@@ -352,7 +352,7 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 
 - [ ] Built-in SVG icon library (no external favicon dependency)
 - [ ] Backup / restore wizard in the panel
-- [ ] Multi-column group page layout & group hiding
+- [ ] Group collapse / hiding & multi-column right pane
 - [ ] Service status history (availability / response time)
 - [ ] Two-factor authentication (TOTP)
 - [ ] Video wallpapers & multi-display layout

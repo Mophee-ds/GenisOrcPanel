@@ -5,7 +5,7 @@
  * - 页面导航：网络优先，失败回退缓存的外壳（index.html）
  * - /api 接口与跨域请求（应用 iframe）不拦截、不缓存，始终走网络
  */
-const VERSION = 'v1.6.5';
+const VERSION = 'v1.7.0';
 const SHELL_CACHE = `genisorc-shell-${VERSION}`;
 const ASSET_CACHE = `genisorc-assets-${VERSION}`;
 
