@@ -4,7 +4,7 @@
 
 **把 NAS 与自托管服务装进一块 macOS 风格桌面的自托管导航面板**
 
-[![Version](https://img.shields.io/badge/version-v1.6.4-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.5-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -264,10 +264,10 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.4
+  ghcr.io/mophee-ds/genisorc-panel:1.6.5
 ```
 
-> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.4`，直接 `docker compose pull && docker compose up -d`。
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.5`，直接 `docker compose pull && docker compose up -d`。
 
 ### 方式三：本地开发
 
@@ -419,7 +419,7 @@ cd web && npx tsc --noEmit && npm run build
 | [docs/设计文档.md](docs/设计文档.md) | 需求与定位、桌面 / 窗口 / Dock / 搜索 / 分组页 / 天气 / 分组桌面页 / PWA / Webintosh 风格体系、后端架构、数据模型、交互细节 |
 | [docs/API.md](docs/API.md) | 全部接口的请求参数、响应字段、错误码与限流说明 |
 | [docs/部署与运维.md](docs/部署与运维.md) | 部署步骤、环境变量、反向代理 / HTTPS、升级与回滚、备份恢复、日志与排障 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.4）：新增、修复根因表、测试与迁移记录 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.5）：新增、修复根因表、测试与迁移记录 |
 | [docs/screenshots/](docs/screenshots) | 各版本界面截图 |
 
 ---

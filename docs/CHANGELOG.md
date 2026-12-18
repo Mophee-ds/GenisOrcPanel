@@ -2,6 +2,26 @@
 
 本项目遵循语义化版本；每个版本对应一个镜像 tag（`genisorc-panel:<version>`）。
 
+## v1.6.5 — 2026-12-18 — 修复桌面「添加」磁贴的白色方块背景
+
+### 根因
+| 现象 | 根因 |
+|---|---|
+| 桌面分组页末尾「＋添加」仍是约 94×76 的白色实心方块，深色壁纸下突兀，「添加」白字被压在白块上 | `DeskPages.tsx` 渲染的按钮类名是 **`dp-add`**，但 `desktop.css` 把「透明背景 / 无边框 / flex 列居中 / label 配色」规则全写在 **`.desk-add`**（DOM 中不存在）上；`<button>` 因此回落到浏览器 UA 默认样式：`background-color: rgb(240,240,240)` + `2px outset` 边框 + `display:block` + `padding:1px 6px` |
+| v1.6.4 已去掉链接图标白底，该磁贴仍有白块 | v1.6.4 只修了 `.app-icon.url`；Webintosh 风格层只覆盖 `.dp-add .dp-add-ic`（半透明深色虚线方块）与 `.dp-add .desk-label`，**没有覆盖按钮本体**，形成「内部深色玻璃 + 外部白色方框」的割裂效果 |
+
+### 修复
+| 文件 | 变更前 | 变更后 |
+|---|---|---|
+| `web/src/styles/desktop.css` | `.desk-add { … }`、`.desk-add:hover .dp-add-ic`、`.desk-add .desk-label`、`.desktop[data-tone='light'] .desk-add .desk-label` | 4 处选择器统一改为 `.dp-add …`，与实际 DOM 类名一致；`background:transparent`、`border:none`、`display:flex`、`flex-direction:column`、`align-items:center`、`gap:5px`、`width:94px`、`padding:8px 4px 6px` 及浅色壁纸下的 label 阴影全部生效 |
+| 视觉效果 | 白色实心块 + 内部灰色圆角「＋」 | 透明容器 + 54×54 半透明深色虚线圆角磁贴（`rgba(22,22,28,.28)`、`1.5px dashed rgba(255,255,255,.66)`、blur 18px saturate 1.5），白字「添加」带阴影，hover 为 `rgba(255,255,255,.22)` 高亮，与 Webintosh 风格一致 |
+
+### 验证
+- 修复前线上 computed：`bg rgb(240,240,240)` / `border 2px outset rgb(0,0,0)` / `display block`（截图 `_dbg-add-white-before.png`）
+- 修复后本地 computed：`bg rgba(0,0,0,0)` / `border none` / `display flex` / `column`；`.dp-add-ic` 为 `rgba(22,22,28,0.28)` `dashed`；hover 非纯白；桌面分组区除 6×6 分页圆点（设计指示器）外无纯白底元素
+- 后端 **26/26**、回归审计 `audit.mjs` **55/55**、前端 `tsc --noEmit` + 构建通过；线上实测 `live165` **10/10**（背景透明 / 无边框 / flex 布局 / 深色虚线磁贴 / 无大块白底 / 网站 Logo 仍渲染 / hover 高亮 / 点击打开编辑器 / 系统接口 200 / 无脚本错误）；截图 `113-add-tile-fixed.png`（本地）、`114-live-v165-add-tile.png`（线上）
+- 部署：`.7` 上线 `genisorc-panel:1.6.5`（保留 1.6.4~1.3.0 回滚）；PWA 缓存版本同步 `v1.6.5`；后端 / 前端 / 镜像 / 文档版本号统一
+
 ## v1.6.4 — 2026-12-18 — 应用图标自动获取网站名称 / 描述 / Logo，去掉统一白底
 
 ### 新增：设置网址后自动获取网站信息
