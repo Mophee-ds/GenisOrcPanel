@@ -82,7 +82,8 @@ jobs:
             echo ""
           } > "$NOTES"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "GenisOrcPanel $TAG" --notes-file "$NOTES"
+            # 标签被重建后原 Release 可能变成草稿，这里同时确保发布（--draft=false）并刷新说明
+            gh release edit "$TAG" --draft=false --title "GenisOrcPanel $TAG" --notes-file "$NOTES"
           else
             gh release create "$TAG" --title "GenisOrcPanel $TAG" --notes-file "$NOTES" --generate-notes
           fi
