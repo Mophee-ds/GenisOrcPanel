@@ -1,0 +1,16 @@
+.git
+.gitignore
+.workbuddy
+.devdata
+.devtools
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+web/dist
+docs/screenshots
+*.log
+data
+**/.DS_Store
+README.md

@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+web/dist/
+server/data/
+data/
+.devdata/
+
+# 本地环境与密钥
+.env
+.env.local
+server/.env
+!.env.example
+
+# 工具与临时文件
+.devtools/
+*.log
+.DS_Store
+Thumbs.db
+
+# 多版本临时数据目录（本地联调）
+.devdata*/
+
+# 编辑/协作工具产生的本地文件
+.workbuddy/
+*.miora

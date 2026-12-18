@@ -1,0 +1,21 @@
+{
+  "name": "genisorc-panel-server",
+  "version": "1.6.1",
+  "private": true,
+  "type": "module",
+  "description": "GenisOrcPanel — macOS 风格 NAS 导航面板后端",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/api.test.js test/weather.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.25.76"
+  }
+}
