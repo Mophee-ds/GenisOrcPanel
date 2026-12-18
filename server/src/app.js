@@ -13,6 +13,7 @@ import { createSystemService } from './services/system.service.js';
 import { createUsersService } from './services/users.service.js';
 import { createMonitorService } from './services/monitor.service.js';
 import { createWeatherService } from './services/weather.service.js';
+import { createMigrationService } from './services/migration.service.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
 import { requestContext, securityHeaders } from './middleware/context.js';
@@ -22,6 +23,7 @@ import { createAppsController } from './controllers/apps.controller.js';
 import { createSettingsController } from './controllers/settings.controller.js';
 import { createSystemController, createUsersController } from './controllers/system.controller.js';
 import { createWeatherController } from './controllers/weather.controller.js';
+import { createMigrationController } from './controllers/migration.controller.js';
 
 export function createApp(config, overrides = {}) {
   const db = overrides.db ?? openDatabase(config.dbPath);
@@ -35,6 +37,7 @@ export function createApp(config, overrides = {}) {
   const systemService = createSystemService({ dataDir: config.dataDir });
   const usersService = createUsersService({ repos, config });
   const weatherService = createWeatherService({ logger, fetchImpl: overrides.fetchImpl });
+  const migrationService = createMigrationService({ repos, db });
   const auth = createAuthMiddleware({ authService, repos });
 
   const limits = { loginMax: 10, sensitiveMax: 20, weatherMax: 60, ...(overrides.rateLimits || {}) };
@@ -67,6 +70,7 @@ export function createApp(config, overrides = {}) {
   api.use('/', createSettingsController({ settingsService, wallpapersService, appsService, repos, auth }));
   api.use('/', createSystemController({ systemService, auth, repos }));
   api.use('/', createWeatherController({ weatherService, auth, limiters }));
+  api.use('/', createMigrationController({ migrationService, auth, limiters }));
   api.use('/users', createUsersController({ usersService, auth }));
   api.use((_req, res) => {
     res.status(404).json({ ok: false, error: { code: 'NOT_FOUND', message: '接口不存在' } });
@@ -103,5 +107,5 @@ export function createApp(config, overrides = {}) {
   app.use(notFoundHandler);
   app.use(errorHandler);
 
-  return { app, db, repos, monitor, services: { authService, appsService, settingsService, wallpapersService, systemService, usersService, weatherService } };
+  return { app, db, repos, monitor, services: { authService, appsService, settingsService, wallpapersService, systemService, usersService, weatherService, migrationService } };
 }

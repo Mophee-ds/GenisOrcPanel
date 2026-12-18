@@ -4,7 +4,7 @@
 
 **把 NAS 与自托管服务装进一块 macOS 风格桌面的自托管导航面板**
 
-[![Version](https://img.shields.io/badge/version-v1.7.0-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.8.0-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -76,6 +76,7 @@
 | 🖥️ **真 macOS 桌面体验** | 毛玻璃菜单栏 / Dock、连续圆角图标、交通灯窗口、高斯放大、Sequoia 森林壁纸、Inter 字体 |
 | 🪟 **无边框悬浮小窗** | 所有通过面板打开的服务统一以 iframe 浮窗显示，浮于桌面最上层，支持拖拽 / 缩放 / 最大化 / 最小化 |
 | 📂 **双栏分组导航** | 左侧纵向常驻所有分组（点击切换、拖动排序、右键管理、底部新建），右侧从顶部向下紧凑列表显示该分组应用（28px 图标 + 名称 + 描述），双击打开、拖动排序、末尾「＋ 添加到当前分组」 |
+| 📥 **SunPanel 配置迁移** | 上传 SunPanel 导出的 `*.sun-panel.json`，先预览后导入；**只导入分组与链接**（名称 / 地址 / 内网地址 / 描述 / 归属 / 顺序），同名分组复用、重复地址跳过，图标与样式等其它内容一律不导入 |
 | 🔍 **聚焦搜索 Spotlight** | 桌面中央放大镜入口 / Dock 固定放大镜 / `Ctrl/⌘+K` 三处呼出，搜索应用与快捷操作 |
 | 🪟 **窗口化 Dock** | Dock 只显示当前打开的窗口，点击在「最小化到底部」与「浮窗还原」之间切换 |
 | 🧩 **分组导航与管理** | 左栏每行彩色圆点 + 名称 + 数量；右键可重命名 / 改色（8 个色号）/ 上移下移 / 删除，也可直接拖动排序，顺序全局持久化 |
@@ -101,6 +102,10 @@
 | 双栏分组导航 | 图标右键菜单 |
 |---|---|
 | <img src="docs/screenshots/115-group-nav-dual-column.png" width="100%" /> | <img src="docs/screenshots/64-icon-context-menu.png" width="100%" /> |
+
+| 数据迁移预览 | 导入后的桌面 |
+|---|---|
+| <img src="docs/screenshots/121-migration-preview.png" width="100%" /> | <img src="docs/screenshots/123-migration-desktop.png" width="100%" /> |
 
 | Dock 高斯放大 | 时钟方块实时天气 |
 |---|---|
@@ -140,6 +145,7 @@
 | **无边框悬浮小窗** | 通过面板打开的所有链接（桌面图标 / 启动台 / 聚焦搜索 / 右键打开）统一以无边框浮窗显示并置顶：默认 800×540、16px 圆角、无系统标题栏；左上角悬浮「三色圆点」把手，悬停展开显示标题与「在浏览器打开」，可拖动 / 双击最大化；右下角缩放手柄；被站点拒绝嵌入时 7 秒后出现提示条并提供「在新标签页打开」 |
 | **标准窗口** | 系统设置 / 应用编辑器 / 活动监视器 / 关于本机保留 macOS 标题栏与红黄绿交通灯；所有窗口支持拖拽、缩放、双击标题栏最大化 / 还原、最小化到 Dock、点击置顶；最大化窗口严格限制在**菜单栏下沿与 Dock 上方（含 Dock 悬停放大空间）**之间，视口或 Dock 尺寸变化时自动重算 |
 | **双栏分组导航** | 左栏 `.dp-sidebar` 从上到下常驻所有分组（色点 + 名称 + 数量，当前分组高亮），点击即切换；右栏 `.dp-list` 从最顶部向下逐行显示该分组中「在桌面显示」的应用（28px 图标 + 名称 + 描述，行高 44px，超出在栏内滚动），双击 / Enter 打开浮窗、拖动排序（浮影 + 落点高亮）、右键应用菜单；末尾「＋ 添加到当前分组」带入当前分组。左栏支持拖动排序、右键菜单（新建 / 重命名 / 改色 / 上下移 / 删除）与底部「＋ 新建分组」 |
+| **数据迁移（SunPanel）** | 设置 → 数据迁移：选择 `*.sun-panel.json` → 预览（来源信息 + 6 项统计 + 分组链接明细 + 跳过项）→ 确认导入（事务写入）；只识别分组与链接，落到本项目现有 `groups` / `apps` 表与默认字段，同名分组复用、重复 URL 跳过，图标 / 背景色 / 卡片样式 / 打开方式 / 用户与设置均不导入 |
 | **桌面小组件** | 右上角：**时钟 + 实时天气**、**服务器状态**（CPU / 内存 / 磁盘进度条、实时上下行速率、运行时长，每 3 秒刷新）、**本机状态**（浏览器所在电脑：操作系统、浏览器版本、分辨率、逻辑核心数、实时 FPS、页面 JS 堆内存、网络类型 / 下行 / RTT、电池 / 电源、时区；纯前端采集不上传） |
 | **启动台 Launchpad** | 全屏毛玻璃应用网格，支持搜索过滤与快捷新建 |
 | **聚焦搜索 Spotlight** | 搜索应用（名称 / 描述 / 地址 / 分组）+ 10 项快捷操作；`↑↓` 选择、`Enter` 执行、`Esc` / 点击外部关闭 |
@@ -151,6 +157,7 @@
 
 ### 📦 导航与内容管理
 
+- **SunPanel 配置迁移（v1.8.0）**：仅导入分组与链接（名称、地址、内网地址、描述、分组归属与顺序）；按 SunPanel `sort` 排序（9999 视为末尾），同名分组复用、重复地址跳过，事务保证原子性；导入后可用「自动获取 Logo」补齐图标
 - **应用管理**：名称、描述、分组、图标（表情 / 图片 URL / 首字母渐变，24 个常用表情）、底色（12 色）、访问地址、**内网地址**、桌面显示、可用性检测开关
 - **网站名称与 Logo 自动获取（v1.6.4）**：填写访问地址后自动解析目标站点 → `<title>` / `og:site_name` 填入**名称**、`meta description` 填入**描述**、`apple-touch-icon` / `icon` / 内联 `data:` 图标 / `/favicon.ico` 作为**网站 Logo**；只填空白字段、不覆盖手动内容；Logo 内嵌保存（脱离目标站点也能显示），图标区域**不再套统一白底**，Logo 铺满圆角方块；编辑器可点「获取网站信息」重新抓取；「应用管理」提供**一键批量获取 Logo**（抓取失败的应用保留原图标）
 - **分组管理**：新建 / 重命名 / 改色 / 排序 / 删除（删除分组后应用自动移入「未分组」）
@@ -264,10 +271,10 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.7.0
+  ghcr.io/mophee-ds/genisorc-panel:1.8.0
 ```
 
-> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.7.0`，直接 `docker compose pull && docker compose up -d`。
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.8.0`，直接 `docker compose pull && docker compose up -d`。
 
 ### 方式三：本地开发
 
@@ -365,6 +372,8 @@ bash scripts/backup.sh root@<服务器IP>
 | | `GET /api/system` | 服务器 CPU / 内存 / 磁盘 / 网络速率 / 运行时长 |
 | | `GET /api/icon?url=` | 抓取站点 favicon（仅 http/https、重定向 ≤4 次、上限 300KB、4.5s 超时） |
 | 天气 | `GET /api/weather?city=&tz=` | 实时天气 + 3 天预报（Open-Meteo；限流 60 次 / 分钟 / 用户） |
+| 迁移 | `POST /api/import/sunpanel/preview` | 解析 SunPanel 导出配置并返回预览（只读，不写库） |
+| | `POST /api/import/sunpanel` | 事务内导入分组与链接，返回新建 id 与统计（限流 20 次 / 5 分钟） |
 | 用户 | `GET /api/users` · `POST /api/users` · `DELETE /api/users/:id` | 管理员管理成员 |
 
 完整请求 / 响应字段与错误码见 [**docs/API.md**](docs/API.md)。
@@ -407,8 +416,8 @@ cd server && npm test          # 19 项全部通过（api 11 + weather 8）
 cd web && npx tsc --noEmit && npm run build
 ```
 
-- **后端测试覆盖**：初始化 / 登录 / 刷新轮换与重放拒绝 / 登出 / 修改密码 / 多账号隔离 / 越权 404 / 校验 400 / 限流 429 / 应用与分组 CRUD 与排序 / 壁纸 token 与删除 / 监控与健康检查 / 天气接口与上游错误分支
-- **端到端验证**：使用 Playwright（Chrome）完成多轮 E2E —— 自动全屏、桌面搜索入口与 Spotlight、双栏分组导航 / 两侧拖动排序 / 右键分组管理 / 添加入口、无边框浮窗、Dock 最小化 ↔ 还原、Dock 放大不裁剪与自适应、最大化窗口避让菜单栏与 Dock、天气显示、PWA 可安装性与离线外壳
+- **后端测试覆盖**：SunPanel 迁移（非法配置 / 只读预览 / 字段映射 / 冲突与幂等 / 截断与跳过 / 用户隔离）、初始化 / 登录 / 刷新轮换与重放拒绝 / 登出 / 修改密码 / 多账号隔离 / 越权 404 / 校验 400 / 限流 429 / 应用与分组 CRUD 与排序 / 壁纸 token 与删除 / 监控与健康检查 / 天气接口与上游错误分支
+- **端到端验证**：使用 Playwright（Chrome）完成多轮 E2E —— 自动全屏、桌面搜索入口与 Spotlight、双栏分组导航 / 两侧拖动排序 / 右键分组管理 / 添加入口、SunPanel 配置迁移全流程预览与导入、无边框浮窗、Dock 最小化 ↔ 还原、Dock 放大不裁剪与自适应、最大化窗口避让菜单栏与 Dock、天气显示、PWA 可安装性与离线外壳
 
 ---
 
@@ -419,7 +428,7 @@ cd web && npx tsc --noEmit && npm run build
 | [docs/设计文档.md](docs/设计文档.md) | 需求与定位、桌面 / 窗口 / Dock / 搜索 / 双栏分组导航 / 天气 / PWA / Webintosh 风格体系、后端架构、数据模型、交互细节 |
 | [docs/API.md](docs/API.md) | 全部接口的请求参数、响应字段、错误码与限流说明 |
 | [docs/部署与运维.md](docs/部署与运维.md) | 部署步骤、环境变量、反向代理 / HTTPS、升级与回滚、备份恢复、日志与排障 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.7.0）：新增、修复根因表、测试与迁移记录 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.8.0）：新增、修复根因表、测试与迁移记录 |
 | [docs/screenshots/](docs/screenshots) | 各版本界面截图 |
 
 ---

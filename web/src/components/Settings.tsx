@@ -8,6 +8,7 @@ import {
   Download,
   Globe,
   ImagePlus,
+  Import,
   KeyRound,
   LayoutGrid,
   LogOut,
@@ -22,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { ApiError, authApi, dataApi } from '../api';
+import type { SunPanelApplyResult, SunPanelPreview } from '../api';
 import type { AppItem, Group, Settings as SettingsT, SystemInfo, User, WallpaperRow } from '../types';
 import {
   ACCENT_COLORS,
@@ -67,6 +69,7 @@ const TABS: Array<{ id: string; label: string; icon: React.ReactNode; group: str
   { id: 'desktop', label: '桌面与 Dock', icon: <MonitorSmartphone size={15} />, group: '个性化' },
   { id: 'network', label: '网络位置', icon: <Globe size={15} />, group: '个性化' },
   { id: 'apps', label: '应用管理', icon: <LayoutGrid size={15} />, group: '内容' },
+  { id: 'migration', label: '数据迁移', icon: <Import size={15} />, group: '内容' },
   { id: 'account', label: '账户', icon: <UserIcon size={15} />, group: '账户' },
   { id: 'users', label: '用户管理', icon: <Users size={15} />, group: '账户', adminOnly: true },
   { id: 'general', label: '系统信息', icon: <Cpu size={15} />, group: '系统' },
@@ -140,6 +143,8 @@ export default function Settings(props: Props) {
           <NetworkPage settings={settings} apps={apps} onPatch={props.onPatchSettings} />
         ) : activeTab.id === 'apps' ? (
           <AppsPage groups={groups} apps={apps} onSetGroups={props.onSetGroups} onSetApps={props.onSetApps} onOpenEditor={props.onOpenEditor} onDeleteApp={props.onDeleteApp} showToast={showToast} />
+        ) : activeTab.id === 'migration' ? (
+          <MigrationPage onSetGroups={props.onSetGroups} onSetApps={props.onSetApps} showToast={showToast} />
         ) : activeTab.id === 'account' ? (
           <AccountPage user={user} onSetUser={props.onSetUser} onLogout={props.onLogout} showToast={showToast} />
         ) : activeTab.id === 'users' ? (
@@ -1456,6 +1461,220 @@ function AdvancedPage({ settings, onPatch, showToast }: { settings: SettingsT; o
           <br />· 所有接口均做权限与归属校验；登录接口带频率限制。
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ============================ 数据迁移（SunPanel 分组与链接） ============================ */
+function MigrationPage({
+  onSetGroups,
+  onSetApps,
+  showToast,
+}: {
+  onSetGroups: (g: Group[]) => void;
+  onSetApps: (a: AppItem[]) => void;
+  showToast: (kind: 'info' | 'success' | 'error', title: string, msg?: string) => void;
+}) {
+  const [raw, setRaw] = useState<unknown>(null);
+  const [fileName, setFileName] = useState('');
+  const [preview, setPreview] = useState<SunPanelPreview | null>(null);
+  const [result, setResult] = useState<SunPanelApplyResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true });
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function pickFile(file?: File | null) {
+    if (!file) return;
+    setError('');
+    setPreview(null);
+    setResult(null);
+    setFileName(file.name);
+    setRaw(null);
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      setRaw(parsed);
+      setBusy(true);
+      const pv = await dataApi.previewSunPanel(parsed);
+      setPreview(pv);
+      setExpanded({ 0: true });
+    } catch (e) {
+      setError(e instanceof SyntaxError ? '文件不是合法的 JSON' : errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function doImport() {
+    if (!raw || !preview || busy) return;
+    setBusy(true);
+    try {
+      const r = await dataApi.applySunPanel(raw);
+      setResult(r);
+      const boot = await dataApi.bootstrap();
+      onSetGroups(boot.groups);
+      onSetApps(boot.apps);
+      showToast('success', '导入完成', `新建 ${r.createdGroups} 个分组、${r.createdApps} 条链接`);
+      setPreview(await dataApi.previewSunPanel(raw));
+    } catch (e) {
+      showToast('error', '导入失败', errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const s = preview?.summary;
+  const metrics: Array<{ label: string; value: number; hint?: string }> = s
+    ? [
+        { label: '分组', value: s.groupCount },
+        { label: '链接', value: s.linkCount },
+        { label: '新建分组', value: s.newGroupCount },
+        { label: '可导入', value: s.importableCount },
+        { label: '重复跳过', value: s.duplicateCount },
+        { label: '无效跳过', value: s.skippedCount },
+      ]
+    : [];
+
+  return (
+    <div className="set-page">
+      <h2 className="set-h2">数据迁移</h2>
+      <p className="set-desc">从 SunPanel 导出的配置中，只导入分组与链接。</p>
+      <div className="set-section-title" style={{ marginTop: 4 }}>
+        SunPanel 配置迁移
+      </div>
+      <div className="card pad">
+        <div className="set-desc" style={{ marginBottom: 10 }}>
+          选择 SunPanel 导出的 <code>*.sun-panel.json</code> 配置文件，仅识别并导入其中的分组与链接（名称、地址、局域网地址、描述、分组归属与顺序）。
+          <br />· 图标、背景色、卡片样式、打开方式、用户与设置等其它内容一律不导入，全部沿用本项目自身格式与默认值。
+          <br />· 同名分组直接复用，已存在的相同地址自动跳过；只新增数据，不修改或删除现有内容。
+          <br />· 导入后可到「应用管理」使用「自动获取 Logo」批量补齐网站图标。
+        </div>
+        <div className="inline">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,.sun-panel.json,application/json"
+            style={{ display: 'none' }}
+            onChange={(e) => void pickFile(e.target.files?.[0])}
+          />
+          <button className="btn primary" onClick={() => fileRef.current?.click()} disabled={busy}>
+            <Import size={14} /> 选择导出文件
+          </button>
+          {fileName ? <span className="row-sub">已选择：{fileName}</span> : null}
+          {busy ? <span className="spinner" style={{ width: 14, height: 14 }} /> : null}
+        </div>
+        {error ? <div className="field-hint" style={{ color: '#ff453a', marginTop: 8 }}>{error}</div> : null}
+      </div>
+
+      {preview ? (
+        <>
+          <div className="set-section-title">预览 · {preview.source.appName} {preview.source.appVersion}（{preview.source.exportTime}）</div>
+          <div className="card pad">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              {metrics.map((m) => (
+                <div
+                  key={m.label}
+                  style={{
+                    flex: '1 1 88px',
+                    minWidth: 88,
+                    padding: '8px 10px',
+                    borderRadius: 8,
+                    background: 'rgba(127,127,127,0.1)',
+                  }}
+                >
+                  <div className="row-sub">{m.label}</div>
+                  <div style={{ fontSize: 18, fontWeight: 500, lineHeight: 1.4 }}>{m.value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="inline" style={{ marginTop: 12, justifyContent: 'space-between' }}>
+              <span className="field-hint" style={{ marginTop: 0 }}>
+                确认后一次性写入，事务保证要么全部成功、要么全部回滚。
+              </span>
+              <button className="btn primary" onClick={() => void doImport()} disabled={busy || s?.importableCount === 0}>
+                {busy ? '导入中…' : `确认导入 ${s?.importableCount ?? 0} 条链接`}
+              </button>
+            </div>
+            {result ? (
+              <div className="field-hint" style={{ marginTop: 8 }}>
+                上次导入：新建 {result.createdGroups} 个分组、{result.createdApps} 条链接；重复与无效项已跳过。
+              </div>
+            ) : null}
+          </div>
+
+          <div className="set-section-title">分组与链接明细</div>
+          <div className="card">
+            {preview.groups.length === 0 ? (
+              <div className="empty">配置中没有可识别的分组</div>
+            ) : (
+              preview.groups.map((g, i) => (
+                <div key={`${g.name}-${i}`} className="user-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 0 }}>
+                  <div className="inline" style={{ justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span className="row-title">{g.name}</span>
+                      <span className="row-sub" style={{ flexShrink: 0 }}>
+                        {g.existing ? '已存在 · 复用' : g.reusePlanned ? '本次新建 · 复用' : '新建'} · {g.links.length} 条
+                      </span>
+                    </div>
+                    <button className="btn sm" onClick={() => setExpanded((v) => ({ ...v, [i]: !v[i] }))}>
+                      {expanded[i] ? '收起' : '展开'}
+                    </button>
+                  </div>
+                  {expanded[i] ? (
+                    <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {g.links.length === 0 ? (
+                        <div className="row-sub">（无有效链接）</div>
+                      ) : (
+                        g.links.map((l, j) => (
+                          <div key={`${l.url}-${j}`} className="inline" style={{ gap: 8, padding: '3px 0' }}>
+                            <span className="row-title" style={{ fontSize: 12.5, flex: '0 0 auto', maxWidth: '28%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {l.name}
+                            </span>
+                            <span className="row-sub" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.url}>
+                              {l.url}
+                            </span>
+                            {l.description ? (
+                              <span className="row-sub" style={{ flex: '0 0 auto', maxWidth: '22%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {l.description}
+                              </span>
+                            ) : null}
+                            {l.duplicate ? <span className="row-sub" style={{ color: 'var(--accent)', flexShrink: 0 }}>重复跳过</span> : null}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              ))
+            )}
+          </div>
+
+          {preview.skipped.length > 0 ? (
+            <>
+              <div className="set-section-title">跳过项（{preview.skipped.length}）</div>
+              <div className="card">
+                {preview.skipped.map((k, i) => (
+                  <div key={i} className="user-row">
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="row-title">{k.group ? `${k.group} / ` : ''}{k.name || '（空名称）'}</div>
+                      <div className="row-sub">{k.reason}{k.url ? ` · ${k.url}` : ''}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </>
+      ) : (
+        <div className="set-section-title">使用说明</div>
+      )}
+      {!preview ? (
+        <div className="card pad">
+          <div className="set-desc" style={{ marginBottom: 0 }}>
+            尚未选择文件。请先选择 SunPanel 导出的配置文件，系统会先给出完整预览，确认无误后才会写入。
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

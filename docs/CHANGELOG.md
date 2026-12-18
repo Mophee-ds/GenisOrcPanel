@@ -2,6 +2,61 @@
 
 本项目遵循语义化版本；每个版本对应一个镜像 tag（`genisorc-panel:<version>`）。
 
+## v1.8.0 — 2026-12-18 — 新增 SunPanel 配置迁移模块（仅导入分组与链接）
+
+### 变更背景
+用户提供从 SunPanel 导出的 `SunPanel-Data202612182346.sun-panel.json`，要求开发迁移模块直接导入其中的链接配置；**不改动本项目的内容与格式，仅识别和导入分组及链接，其它一律不导入**。方案确认：同名分组复用 + 重复 URL 跳过、按 SunPanel 的 `sort` 排序（9999 视为末尾）、入口放在设置页「内容」组紧邻应用管理。
+
+### 导出格式实测（Sun-Panel-Config v1.8.1）
+| 项 | 实测 |
+|---|---|
+| 顶层 | `version / appName / exportTime / appVersion / md5 / icons[]` |
+| 分组 | `icons[6]`：`title / sort / children / cardStyle` → AI、游戏娱乐、网络资源、APP、无人机、家庭网络管理 |
+| 链接 | 共 **66** 条：`title / url / lanUrl / description / sort / icon / openMethod / cardType / backgroundColor / expandParam` |
+| 质量 | URL 全部合法 http(s)、无空标题、无超长字段、无重复 URL；53 条有 `lanUrl`（25 条不同于 `url`）、64 条有描述 |
+| 图标 | `itemType` 1=文字 12 / 2=`/uploads/...` 本地图 47 / 3=iconify 名 7 —— SunPanel 私有资源，不可迁移 |
+
+### 字段映射（只认分组与链接）
+| SunPanel | GenisOrcPanel | 规则 |
+|---|---|---|
+| `icons[].title` | `groups.name` | 去空白，≤40 字符截断 |
+| `icons[].children[].title` | `apps.name` | 同上 |
+| `url` | `apps.url` | 复用 `httpUrl` 校验（http(s) + ≤2048），非法则跳过并报告 |
+| `lanUrl` | `apps.lan_url` | 合法 http(s) 才导入，否则 `''` |
+| `description` | `apps.description` | ≤200 字符截断 |
+| 分组归属 | `apps.group_id` | 指向同名分组 |
+| 顺序 | `sort_order` | 按 `sort` 升序（9999 / 非法值视为末尾，同值保持原数组顺序），追加到现有末尾 |
+
+**不导入**：`icon` / `backgroundColor` / `cardStyle` / `openMethod` / `cardType` / `expandParam` / `md5` / `version` / `appVersion` / `exportTime`，以及用户、设置、壁纸、主题等任何其它数据。缺失字段一律使用 `appCreateSchema` 默认值：`iconType=letter`、`icon=''`、`color=#0a84ff`、`openMode=new`、`showOnDesktop=true`、`pinToDock=false`、`monitor=true`、分组 `icon=folder`。导入后可在「应用管理」用已有「自动获取 Logo」批量补齐网站图标。
+
+### 模块设计（纯新增，不动既有模块逻辑）
+| 文件 | 内容 |
+|---|---|
+| `server/src/services/migration.service.js` | `parseSunPanel()` 解析/规范化 + `createMigrationService()` 的 `preview()` / `apply()`；zod 严格校验 `appName === 'Sun-Panel-Config'`，忽略所有未知字段 |
+| `server/src/controllers/migration.controller.js` | `POST /api/import/sunpanel/preview`（只读解析，不写库）、`POST /api/import/sunpanel`（`withTransaction` 单事务写入，201 返回新建 id 与统计） |
+| `server/src/app.js` | 仅新增 3 行 import/注入 + 1 行路由挂载 + `services` 导出 |
+| `web/src/api.ts` | 新增 `previewSunPanel` / `applySunPanel` 与 `SunPanelPreview` / `SunPanelApplyResult` 类型 |
+| `web/src/components/Settings.tsx` | 新增「数据迁移」tab：选文件 → 预览（来源信息 + 6 项统计 + 分组链接明细 + 跳过项）→ 确认导入 → `bootstrap()` 刷新全局状态 + Toast |
+
+**接口契约**：preview 返回 `source / groups[].links[] / skipped / summary`（`groupCount / existingGroupCount / newGroupCount / linkCount / importableCount / duplicateCount / skippedCount`）；apply 额外返回 `createdGroupIds / createdAppIds / createdGroups / createdApps`，便于精确撤销。
+
+### 冲突策略与安全性
+- 同名分组复用（不新建）、同 URL 链接跳过（不覆盖）、空分组不新建；只新增行，**不修改/删除任何现有数据**。
+- 事务原子性：写入走 `withTransaction`，任一步失败全部回滚；写入用仓储层 `repos.*.create`，**不触发监控探测、不发起任何外链请求**（仅做字符串与 URL 语法校验）。
+- `requireAuth` + `limiters.sensitive`（20 次 / 5 分钟）；分组 ≤200、链接 ≤2000 上限防滥用；用户隔离（数据带 `user_id`，跨账户互不可见）。
+- 字段全部走本项目既有 schema 默认值，不引入 SunPanel 私有取值；`javascript:` / `ftp:` 等协议被拒并列入跳过项。
+
+### 测试
+- 新增 `server/test/migration.test.js` **8 项**：非法配置拒绝 / 未登录 401 / 数量上限 / 预览只读 / 字段映射与默认值与顺序 / 同名分组复用与重复 URL 跳过与幂等 / 非法项跳过与截断 / 用户隔离。后端全套 **34/34 通过**。
+- 新增 E2E `migration-e2e` **15/15**：用真实 22KB 导出文件走完整 UI 流程，验证 6 组 66 链接预览、确认导入、Toast、字段映射、无图标样式写入、导入后 66 项全部标记重复跳过且二次导入按钮禁用、桌面双栏出现新分组、无脚本错误；截图 `120~123`。
+- 回归 `audit.mjs` **55/55**；事务失败回滚专项（模拟第 2 条写入抛错，分组与链接均无残留）通过；`tsc --noEmit` + 构建通过。
+
+### 线上实测（`.7` → `genisorc-panel:1.8.0`）
+- 线上导入前为 **3 个分组 / 16 个应用**；预览识别出「AI」分组同名、**8 条 URL 重复**，故统计为 `新建分组 5 / 可导入 58 / 重复跳过 8`（冲突策略按预期生效）。
+- 执行导入后：`新建 5 个分组、58 条链接`，线上变为 **8 个分组 / 74 个应用**；桌面双栏左栏显示 8 组（4 / 4 / 13 / 8 / 8 / 20 / 3 / 14 个应用），右栏列表正常渲染。
+- 只读一致性核验 **8/8**：导出 6 个分组名与 66 条 URL 线上全部存在、每条链接归属与原分组一致、58 条导入应用的名称 / 描述 / 内网地址映射正确（描述首尾空格按 `trim()` 规范化）、原有 16 条应用保持原状未被覆盖、再次预览 `可导入 0 / 重复跳过 66` 完全幂等。
+- 截图 `124-live-v180-migration-preview.png`、`125-live-v180-migration-done.png`、`126-live-v180-desktop-after-import.png`；新建分组 id `4~8`，如需撤销可在「应用管理 / 分组管理」删除。
+
 ## v1.7.0 — 2026-12-18 — 桌面分组改为双栏导航（左栏分组 / 右栏应用列表）
 
 ### 变更背景

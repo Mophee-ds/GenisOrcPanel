@@ -178,10 +178,50 @@ export const dataApi = {
     const s = qs.toString();
     return api.get<{ weather: WeatherInfo }>(`/api/weather${s ? '?' + s : ''}`);
   },
+  previewSunPanel: (payload: unknown) => api.post<SunPanelPreview>('/api/import/sunpanel/preview', payload),
+  applySunPanel: (payload: unknown) => api.post<SunPanelApplyResult>('/api/import/sunpanel', payload),
   listUsers: () => api.get<{ users: User[] }>('/api/users'),
   createUser: (input: { email: string; name: string; password: string; role: 'admin' | 'member' }) => api.post<{ user: User }>('/api/users', input),
   deleteUser: (id: string) => api.delete<{ deleted: boolean }>(`/api/users/${id}`),
 };
+
+/** SunPanel 配置迁移：仅分组与链接 */
+export interface SunPanelLinkPreview {
+  name: string;
+  url: string;
+  lanUrl: string;
+  description: string;
+  duplicate: boolean;
+}
+export interface SunPanelGroupPreview {
+  name: string;
+  existing: boolean;
+  existingId: number | null;
+  reusePlanned: boolean;
+  links: SunPanelLinkPreview[];
+}
+export interface SunPanelPreview {
+  source: { appName: string; appVersion: string; exportTime: string };
+  groups: SunPanelGroupPreview[];
+  skipped: Array<{ group: string; name: string; url: string; reason: string }>;
+  summary: {
+    groupCount: number;
+    existingGroupCount: number;
+    newGroupCount: number;
+    linkCount: number;
+    importableCount: number;
+    duplicateCount: number;
+    skippedCount: number;
+  };
+}
+export interface SunPanelApplyResult {
+  createdGroupIds: number[];
+  createdAppIds: number[];
+  createdGroups: number;
+  createdApps: number;
+  summary: SunPanelPreview['summary'];
+  skipped: SunPanelPreview['skipped'];
+}
 
 /** 站点信息（名称 / 描述 / Logo）：后端解析目标页面 <title> / og:site_name / meta description 与 icon / apple-touch-icon */
 export interface SiteMeta {

@@ -279,14 +279,43 @@ CPU 使用率为相邻两次调用的差值；首次调用或间隔过短时可�
 
 ---
 
-## 9. 限流与通用行为
+## 9. SunPanel 配置迁移（v1.8.0）
+
+### POST /api/import/sunpanel/preview（需鉴权，限流 20 次 / 5 分钟）
+请求体为 SunPanel 导出的完整 JSON 对象（必须 `appName === "Sun-Panel-Config"` 且含 `icons` 数组）。**只读解析，不写库**。
+
+```json
+{ "ok": true, "data": {
+  "source": { "appName": "Sun-Panel-Config", "appVersion": "1.8.1", "exportTime": "..." },
+  "groups": [{ "name": "AI", "existing": false, "existingId": null, "reusePlanned": false,
+    "links": [{ "name": "gemini", "url": "https://...", "lanUrl": "...", "description": "Google AI", "duplicate": false }] }],
+  "skipped": [{ "group": "AI", "name": "X", "url": "...", "reason": "地址非法（需 http(s) 合法 URL）" }],
+  "summary": { "groupCount": 6, "existingGroupCount": 0, "newGroupCount": 6,
+    "linkCount": 66, "importableCount": 66, "duplicateCount": 0, "skippedCount": 0 }
+} }
+```
+
+### POST /api/import/sunpanel（需鉴权，限流 20 次 / 5 分钟）
+请求体同上，在单个事务内写入；返回 `201`：
+
+```json
+{ "ok": true, "data": {
+  "createdGroupIds": [3,4], "createdAppIds": [1,2,3],
+  "createdGroups": 2, "createdApps": 3,
+  "summary": { "...": "与 preview 一致" }, "skipped": []
+} }
+```
+
+规则：仅 `icons[].title`（分组名）与 `children[]` 的 `title / url / lanUrl / description` 会被识别；按 `sort` 升序排序（`9999` / 非法值视为末尾）；同名分组复用、相同 `url` 跳过、空分组不新建；图标 / 背景色 / 卡片样式 / 打开方式 / 用户与设置等一律忽略，字段使用 `appCreateSchema` 默认值。分组 ≤200、链接 ≤2000；`javascript:` / `ftp:` 等非 http(s) 地址列入 `skipped`；任一步失败事务整体回滚。全程不发起外部请求。
+
+## 10. 限流与通用行为
 
 - 限流为进程内固定窗口（按 IP），窗口 5 分钟；超限返回 `429 TOO_MANY_REQUESTS`。
 - 非法 JSON 请求体 → `400 INVALID_JSON`；超过 12MB → `413 PAYLOAD_TOO_LARGE`。
 - 不存在的 API 路径 → `404 { ok:false, error:{ code:"NOT_FOUND", ... } }`。
 - 访问令牌过期 → `401 UNAUTHORIZED`；前端会自动调用 `/api/auth/refresh` 并重放一次请求。
 
-## 10. curl 示例
+## 11. curl 示例
 
 ```bash
 BASE=http://192.168.1.10:18083
