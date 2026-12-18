@@ -1,6 +1,6 @@
 import type { AppItem, Settings, WallpaperRow } from './types';
 
-export const APP_VERSION = '1.6.3';
+export const APP_VERSION = '1.6.4';
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');

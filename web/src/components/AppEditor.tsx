@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Trash2, Wand2, X } from 'lucide-react';
 import { ApiError, dataApi } from '../api';
 import type { AppItem, Group } from '../types';
@@ -46,6 +46,11 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [groupBusy, setGroupBusy] = useState(false);
+  const [siteBusy, setSiteBusy] = useState(false);
+  const [siteHint, setSiteHint] = useState('');
+  const siteBusyRef = useRef(false);
+  const autoNameRef = useRef('');
+  const legacyRef = useRef(false);
 
   const preview = useMemo(
     () => ({ name: name || '应用', iconType, icon: iconType === 'url' ? icon : icon, color }),
@@ -74,42 +79,114 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
     }
   }
 
-  function fillFavicon() {
-    if (!validHttpUrl(url.trim())) {
-      setErrors(['请先填写合法的访问地址（http/https），再自动填入图标']);
-      return;
-    }
+  const isLegacyFavicon = (t: AppItem['iconType'], v: string) => t === 'url' && /^https?:\/\/[^/]+\/favicon\.ico(\?.*)?$/i.test(v.trim());
+
+  /**
+   * 自动获取网站信息并填入：Logo → 图标、站点名称 → 名称、meta description → 描述。
+   * 只填充「空字段」或此前自动填入的值，不覆盖用户手动填写的内容；forceIcon 时强制刷新图标。
+   */
+  async function autoFillFromSite(opts: { silent?: boolean; forceIcon?: boolean } = {}) {
+    const target = url.trim();
+    if (!validHttpUrl(target) || siteBusyRef.current) return null;
+    siteBusyRef.current = true;
+    setSiteBusy(true);
+    setSiteHint('正在获取网站信息…');
     try {
-      const origin = new URL(url.trim()).origin;
-      setIconType('url');
-      setIcon(`${origin}/favicon.ico`);
+      const { site } = await dataApi.fetchSiteMeta(target);
+      const filled: string[] = [];
+      const autoIcon = iconType === 'letter' ? !icon.trim() : isLegacyFavicon(iconType, icon);
+      if (site.icon && (opts.forceIcon || autoIcon)) {
+        setIconType('url');
+        setIcon(site.icon.dataUrl);
+        filled.push('Logo');
+      }
+      if (site.name && (!name.trim() || name === autoNameRef.current)) {
+        setName(site.name);
+        autoNameRef.current = site.name;
+        filled.push('名称');
+      }
+      if (site.description && !description.trim()) {
+        setDescription(site.description);
+        filled.push('描述');
+      }
+      setSiteHint(filled.length ? `已自动填入：${filled.join(' / ')}${site.icon ? '' : '（该站点未提供图标）'}` : '网站信息已获取，无需更新');
       setErrors([]);
-    } catch {
-      setErrors(['地址格式不正确，无法推导图标地址']);
+      return site;
+    } catch (e) {
+      setSiteHint(opts.silent ? '未自动获取到网站信息，可手动填写名称与图标' : e instanceof ApiError ? e.message : '获取网站信息失败，请稍后重试');
+      return null;
+    } finally {
+      siteBusyRef.current = false;
+      setSiteBusy(false);
     }
   }
 
+  // 编辑旧应用：图标仍是直接指向 /favicon.ico 的旧式地址时，打开后自动升级为抓取到的网站 Logo
+  useEffect(() => {
+    if (legacyRef.current || !app) return;
+    legacyRef.current = true;
+    if (validHttpUrl(app.url) && isLegacyFavicon(app.iconType, app.icon)) {
+      void autoFillFromSite({ silent: true, forceIcon: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function save() {
     if (saving) return;
+    setSaving(true);
+    let finalName = name.trim();
+    let finalDesc = description.trim();
+    let finalType: AppItem['iconType'] = iconType;
+    let finalIcon = icon.trim();
+    // 未手动指定图标 / 名称为空时，保存前自动抓取一次网站信息（失败不阻断，保留首字母 / 手动内容）
+    const needAuto = validHttpUrl(url.trim()) && ((finalType === 'letter' && !finalIcon) || isLegacyFavicon(finalType, finalIcon) || !finalName);
+    if (needAuto && !siteBusyRef.current) {
+      siteBusyRef.current = true;
+      setSiteBusy(true);
+      setSiteHint('正在获取网站信息…');
+      try {
+        const { site } = await dataApi.fetchSiteMeta(url.trim());
+        if (site.icon && ((finalType === 'letter' && !finalIcon) || isLegacyFavicon(finalType, finalIcon))) {
+          finalType = 'url';
+          finalIcon = site.icon.dataUrl;
+          setIconType('url');
+          setIcon(finalIcon);
+        }
+        if (!finalName && site.name) {
+          finalName = site.name;
+          setName(finalName);
+        }
+        if (!finalDesc && site.description) {
+          finalDesc = site.description;
+          setDescription(finalDesc);
+        }
+        setSiteHint('已自动填入网站信息');
+      } catch {
+        setSiteHint('');
+      } finally {
+        siteBusyRef.current = false;
+        setSiteBusy(false);
+      }
+    }
     const errs: string[] = [];
-    if (!name.trim()) errs.push('请填写应用名称');
-    if (name.trim().length > 40) errs.push('名称最多 40 个字符');
+    if (!finalName) errs.push('请填写应用名称');
+    if (finalName.length > 40) errs.push('名称最多 40 个字符');
     if (!validHttpUrl(url.trim())) errs.push('访问地址必须是 http:// 或 https:// 开头的合法 URL');
     if (lanUrl.trim() && !validHttpUrl(lanUrl.trim())) errs.push('内网地址必须是 http:// 或 https:// 开头的合法 URL');
     if (errs.length) {
       setErrors(errs);
+      setSaving(false);
       return;
     }
     setErrors([]);
-    setSaving(true);
     const payload = {
-      name: name.trim(),
-      description: description.trim(),
+      name: finalName,
+      description: finalDesc,
       groupId,
       url: url.trim(),
       lanUrl: lanUrl.trim(),
-      iconType,
-      icon: icon.trim(),
+      iconType: finalType,
+      icon: finalIcon,
       color,
       showOnDesktop,
       monitor,
@@ -266,11 +343,11 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
                       placeholder="https://example.com/logo.png"
                       aria-label="图标图片地址"
                     />
-                    <button className="btn" type="button" onClick={fillFavicon} title="使用目标站点 /favicon.ico">
-                      <Wand2 size={14} /> 自动
+                    <button className="btn" type="button" onClick={() => void autoFillFromSite({ forceIcon: true })} disabled={siteBusy} title="根据访问地址抓取网站 Logo">
+                      {siteBusy ? <span className="spinner" style={{ width: 13, height: 13 }} /> : <Wand2 size={14} />} 获取
                     </button>
                   </div>
-                  <div className="field-hint">使用站点图标（/favicon.ico）或任意图片地址；加载失败时自动回退为首字母图标。</div>
+                  <div className="field-hint">使用网站 Logo（会自动抓取并内嵌保存，脱离目标站点也能显示）或任意图片地址；加载失败时自动回退为首字母图标。</div>
                 </>
               ) : null}
               {iconType === 'letter' ? <div className="field-hint">使用应用名称的第一个字符，搭配下方渐变底色生成图标。</div> : null}
@@ -304,7 +381,30 @@ export default function AppEditor({ app, defaultGroupId, groups, onGroupCreated,
             <label className="field-label" htmlFor="ed-url">
               访问地址
             </label>
-            <input id="ed-url" className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://192.168.1.10:8080 或 https://example.com" inputMode="url" autoCapitalize="off" spellCheck={false} />
+            <div className="inline" style={{ alignItems: 'center' }}>
+              <input
+                id="ed-url"
+                className="input"
+                style={{ flex: 1, minWidth: 0 }}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                onBlur={() => void autoFillFromSite({ silent: true })}
+                placeholder="http://192.168.1.10:8080 或 https://example.com"
+                inputMode="url"
+                autoCapitalize="off"
+                spellCheck={false}
+              />
+              <button className="btn" type="button" onClick={() => void autoFillFromSite({ forceIcon: true })} disabled={siteBusy || !validHttpUrl(url.trim())} title="根据访问地址自动获取网站名称、描述与 Logo">
+                {siteBusy ? <span className="spinner" style={{ width: 13, height: 13 }} /> : <Wand2 size={14} />}
+                {siteBusy ? '获取中…' : '获取网站信息'}
+              </button>
+            </div>
+            <div className="field-hint">填写访问地址后会自动获取网站名称、描述与 Logo 并填入（不覆盖你已手动填写的内容）；Logo 会直接作为应用图标显示。</div>
+            {siteHint ? (
+              <div className="field-hint" style={{ marginTop: -2, color: siteHint.startsWith('未') ? 'var(--text-2)' : 'var(--accent)' }}>
+                {siteHint}
+              </div>
+            ) : null}
           </div>
           <div className="field">
             <label className="field-label" htmlFor="ed-lan">

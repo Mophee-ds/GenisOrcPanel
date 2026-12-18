@@ -4,7 +4,7 @@
 
 **A macOS-style, self-hosted navigation dashboard for your NAS & homelab services.**
 
-[![Version](https://img.shields.io/badge/version-v1.6.3-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.4-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -115,6 +115,10 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 |---|---|
 | <img src="docs/screenshots/104-live-v161-max.png" width="100%" /> | <img src="docs/screenshots/102-ws-pwa.png" width="100%" /> |
 
+| Desktop icons with auto-fetched site logos | Editor auto-filled site info |
+|---|---|
+| <img src="docs/screenshots/111-live-v164-desktop-logos.png" width="100%" /> | <img src="docs/screenshots/112-live-v164-editor-autofill.png" width="100%" /> |
+
 > All screenshots live in [`docs/screenshots/`](docs/screenshots). UI labels are in Simplified Chinese; the English README maps every concept.
 
 ---
@@ -144,7 +148,8 @@ Visual language inspired by [Webintosh](https://github.com/Mengobs/Webintosh) (m
 
 ### 📦 Navigation & content management
 
-- **App management**: name, description, group, icon (emoji / image URL / letter gradient, 24 common emojis + auto-fetch site favicon), color (12), URL, **LAN URL**, show-on-desktop, availability probe toggle
+- **App management**: name, description, group, icon (emoji / image URL / letter gradient, 24 common emojis), color (12), URL, **LAN URL**, show-on-desktop, availability probe toggle
+- **Automatic site name & logo (v1.6.4)**: after entering a URL, the panel parses the target site — `<title>` / `og:site_name` → **app name**, `meta description` → **description**, and `apple-touch-icon` / `icon` / inline `data:` icon / `/favicon.ico` → **site logo** (stored inline as a data URL, so it renders even when the site is offline); blank fields only, never overwrites manual input; logo tiles are **no longer forced onto a white background** — the logo fills the rounded squircle over the app accent gradient; editors can click "获取网站信息" to refetch; App management has a **one-click batch fetch logos** action (apps without an icon keep their old icon)
 - **Group management**: create / rename / recolor / reorder / delete (apps move to "Ungrouped")
 - **Ordering**: move up/down or drag to reorder; persisted immediately
 - **LAN / WAN switching**: `auto / lan / wan` network location; auto mode inspects the access URL (`localhost`, `127.*`, `10.*`, `192.168.*`, `172.16–31.*`, `*.local`, `*.lan`…) and prefers the LAN URL with fallback; a "Network location" page previews each app's resolved URL
@@ -214,7 +219,7 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.3
+  ghcr.io/mophee-ds/genisorc-panel:1.6.4
 ```
 
 ### Option C — Local development
@@ -325,7 +330,7 @@ GitHub Actions runs these on every push / PR, plus a Docker build + `/api/health
 | [docs/设计文档.md](docs/设计文档.md) | Design doc: requirements, desktop / windows / Dock / search / group pages / weather / PWA / Webintosh styling, backend architecture, data model |
 | [docs/API.md](docs/API.md) | Endpoint reference: parameters, response fields, error codes, rate limits |
 | [docs/部署与运维.md](docs/部署与运维.md) | Deployment, reverse proxy / HTTPS, upgrade & rollback, backup & restore, troubleshooting |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.3) |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history (v1.0.0 → v1.6.4) |
 
 ---
 

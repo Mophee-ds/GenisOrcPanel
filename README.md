@@ -4,7 +4,7 @@
 
 **把 NAS 与自托管服务装进一块 macOS 风格桌面的自托管导航面板**
 
-[![Version](https://img.shields.io/badge/version-v1.6.3-0A82FF?style=flat-square)](docs/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v1.6.4-0A82FF?style=flat-square)](docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-34C759?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -118,6 +118,10 @@
 |---|---|
 | <img src="docs/screenshots/104-live-v161-max.png" width="100%" /> | <img src="docs/screenshots/102-ws-pwa.png" width="100%" /> |
 
+| 网站 Logo 自动获取后的桌面图标 | 编辑器自动填入网站信息 |
+|---|---|
+| <img src="docs/screenshots/111-live-v164-desktop-logos.png" width="100%" /> | <img src="docs/screenshots/112-live-v164-editor-autofill.png" width="100%" /> |
+
 > 全部界面截图位于 [`docs/screenshots/`](docs/screenshots)。
 
 ---
@@ -147,7 +151,8 @@
 
 ### 📦 导航与内容管理
 
-- **应用管理**：名称、描述、分组、图标（表情 / 图片 URL / 首字母渐变，24 个常用表情 + 自动抓取站点 favicon）、底色（12 色）、访问地址、**内网地址**、桌面显示、可用性检测开关
+- **应用管理**：名称、描述、分组、图标（表情 / 图片 URL / 首字母渐变，24 个常用表情）、底色（12 色）、访问地址、**内网地址**、桌面显示、可用性检测开关
+- **网站名称与 Logo 自动获取（v1.6.4）**：填写访问地址后自动解析目标站点 → `<title>` / `og:site_name` 填入**名称**、`meta description` 填入**描述**、`apple-touch-icon` / `icon` / 内联 `data:` 图标 / `/favicon.ico` 作为**网站 Logo**；只填空白字段、不覆盖手动内容；Logo 内嵌保存（脱离目标站点也能显示），图标区域**不再套统一白底**，Logo 铺满圆角方块；编辑器可点「获取网站信息」重新抓取；「应用管理」提供**一键批量获取 Logo**（抓取失败的应用保留原图标）
 - **分组管理**：新建 / 重命名 / 改色 / 排序 / 删除（删除分组后应用自动移入「未分组」）
 - **排序**：应用与分组均支持上移 / 下移 / 拖动重排，顺序实时持久化
 - **内外网自动切换**：`自动 / 内网 / 外网` 三种网络位置策略；自动模式按访问地址判断（`localhost`、`127.*`、`10.*`、`192.168.*`、`172.16–31.*`、`*.local`、`*.lan` 等），内网优先使用「内网地址」并回退主地址；「网络位置」页可预览每个应用实际解析出的地址
@@ -259,10 +264,10 @@ docker run -d --name genisorc-panel --restart unless-stopped \
   -p 18083:8080 \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   -v /opt/genisorc-panel/data:/app/data \
-  ghcr.io/mophee-ds/genisorc-panel:1.6.3
+  ghcr.io/mophee-ds/genisorc-panel:1.6.4
 ```
 
-> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.3`，直接 `docker compose pull && docker compose up -d`。
+> 也可以把 `docker-compose.yml` 中的 `build: .` 去掉、`image:` 改为 `ghcr.io/mophee-ds/genisorc-panel:1.6.4`，直接 `docker compose pull && docker compose up -d`。
 
 ### 方式三：本地开发
 
@@ -414,7 +419,7 @@ cd web && npx tsc --noEmit && npm run build
 | [docs/设计文档.md](docs/设计文档.md) | 需求与定位、桌面 / 窗口 / Dock / 搜索 / 分组页 / 天气 / 分组桌面页 / PWA / Webintosh 风格体系、后端架构、数据模型、交互细节 |
 | [docs/API.md](docs/API.md) | 全部接口的请求参数、响应字段、错误码与限流说明 |
 | [docs/部署与运维.md](docs/部署与运维.md) | 部署步骤、环境变量、反向代理 / HTTPS、升级与回滚、备份恢复、日志与排障 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.3）：新增、修复根因表、测试与迁移记录 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本历史（v1.0.0 → v1.6.4）：新增、修复根因表、测试与迁移记录 |
 | [docs/screenshots/](docs/screenshots) | 各版本界面截图 |
 
 ---

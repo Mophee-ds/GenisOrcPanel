@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { parse, parseId } from '../lib/validate.js';
 import { iconProxyQuerySchema, userCreateSchema } from '../lib/schemas.js';
-import { fetchFavicon } from '../services/icon.service.js';
+import { fetchFavicon, fetchSiteMeta, toDataUrl } from '../services/icon.service.js';
 
 export function createSystemController({ systemService, auth, repos }) {
   const router = Router();
@@ -30,6 +30,16 @@ export function createSystemController({ systemService, auth, repos }) {
     res.setHeader('Content-Type', mime);
     res.setHeader('Cache-Control', 'private, max-age=3600');
     res.send(buffer);
+  });
+
+  // 抓取站点信息（名称 / 描述 / Logo）：Logo 以 data URL 返回，前端保存进应用 icon 字段，脱离目标站点也能显示
+  router.get('/site-meta', auth.requireAuth, async (req, res) => {
+    const { url } = parse(iconProxyQuerySchema, req.query);
+    const meta = await fetchSiteMeta(url);
+    const icon = meta.icon
+      ? { dataUrl: toDataUrl(meta.icon), mime: meta.icon.mime, bytes: meta.icon.buffer.length, source: meta.icon.source || '' }
+      : null;
+    res.json({ ok: true, data: { site: { url: meta.url, name: meta.name, description: meta.description, icon } } });
   });
 
   return router;

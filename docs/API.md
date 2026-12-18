@@ -126,7 +126,7 @@
   "lanUrl": "http://192.168.1.10:8899", // 可选，空串或 http/https
   "openMode": "new",              // new | self | iframe（v1.3.0 起前端统一以无边框浮窗打开，字段仅保留兼容）
   "iconType": "emoji",            // emoji | url | letter
-  "icon": "🎬",                   // 表情或图片地址（letter 时忽略）
+  "icon": "🎬",                   // 表情字符 / 图片地址（http(s) 或 data:image/…;base64 内嵌 Logo，≤400000 字符）/ 空串（letter 首字母）
   "color": "#0a84ff",             // #RRGGBB
   "showOnDesktop": true,
   "pinToDock": true,              // v1.3.0 起保留兼容：Dock 仅显示打开的窗口，不再使用该字段
@@ -232,6 +232,34 @@ CPU 使用率为相邻两次调用的差值；首次调用或间隔过短时可�
 - `weatherCode` 为 WMO 代码（0 晴、1 晴间多云、2 多云、3 阴、45/48 雾、51–57 毛毛雨、61–67 雨、71–77 雪、80–82 阵雨、85/86 阵雪、95–99 雷暴）；`description` 为对应中文
 - 错误：`401` 未登录；`400 VALIDATION_ERROR`（城市过长 / 经纬度越界 / 只给 lat 不给 lon）；`400 WEATHER_CITY_NOT_FOUND` 未找到城市；`429 TOO_MANY_REQUESTS`；`502 WEATHER_UPSTREAM_FAILED` 上游超时 / 非 2xx / 数据不完整 / 自动定位失败
 - 缓存：地理编码 24h、IP 定位 6h、天气预报 10min（按经纬度）
+
+### GET /api/site-meta?url=<http(s) URL>（需鉴权）
+
+解析目标站点页面的站点信息，供应用编辑器自动填入名称、描述与 Logo。
+
+- 查询参数：`url`（必填，http/https 地址）
+- 成功 `200`：
+```jsonc
+{
+  "ok": true,
+  "data": {
+    "site": {
+      "url": "https://example.com/",
+      "name": "Example",                  // og:site_name / application-name / <title>（去后缀，≤40 字符）；无标题时用域名，IP 主机名返回空串
+      "description": "示例站点描述",        // meta description / og:description（≤200 字符），无则为空串
+      "icon": {                            // 找不到时 icon 为 null（名称仍返回）
+        "dataUrl": "data:image/png;base64,iVBORw0KGgo...",
+        "mime": "image/png",
+        "bytes": 16103,
+        "source": "https://example.com/icons/apple-touch-icon.png"   // data: 内联图标时为 "data"
+      }
+    }
+  }
+}
+```
+- 图标解析顺序：`<link rel="apple-touch-icon">` / `icon` / `shortcut icon`（按 `sizes` 从大到小，最多 5 个候选）→ 内联 `data:image/*` 图标优先 → 全部失败回退 `https://<最终域名>/favicon.ico`；仅接受真实图片字节（PNG/JPEG/WebP/GIF/ICO/SVG），单个图标 ≤ 200KB
+- 页面拉取：跟随重定向，4.5s 超时，最多读取 256KB HTML；图标拉取手动跟随 ≤4 次重定向，4s 超时；结果按 URL 在服务端缓存 30 分钟
+- 错误：`401` 未登录；`400 VALIDATION_ERROR`（URL 非法）；`400 VALIDATION_ERROR`（`未能获取该站点的图标` 仅 `/api/icon` 二进制接口在无图标时抛出，`/api/site-meta` 返回 `icon: null`）
 
 ### GET /api/icon?url=<http(s) URL>（需鉴权）
 从目标站点抓取 `/favicon.ico`（跟随最多 3 次重定向、4.5s 超时、≤300KB），校验文件头为图片后直接返回图片二进制。

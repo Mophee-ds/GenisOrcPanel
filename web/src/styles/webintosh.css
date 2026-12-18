@@ -357,7 +357,13 @@ body {
     0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 14px rgba(0, 0, 0, 0.18);
 }
 .app-icon.url {
-  background: #fff;
+  /* 网站 Logo 不再套统一白底：沿用应用底色渐变作为透底，Logo 铺满图标 */
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c, #0a84ff) 80%, #fff) 0%,
+    var(--c, #0a84ff) 54%,
+    color-mix(in srgb, var(--c, #0a84ff) 82%, #000) 100%
+  );
 }
 
 /* ---------- 桌面分组页（浅色玻璃胶囊 + Webintosh 图标文字） ---------- */

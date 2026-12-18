@@ -1,5 +1,14 @@
 /** 应用/分组服务：资源归属校验、字段映射、排序与状态联动 */
-import { notFound } from '../lib/errors.js';
+import { badRequest, notFound } from '../lib/errors.js';
+
+/** 图片型图标允许：http(s) URL 或受支持的图片 data URL（来自站点 Logo 抓取） */
+const ICON_DATA_URL_RE = /^data:image\/(png|jpeg|webp|gif|x-icon|vnd\.microsoft\.icon|svg\+xml);(base64,)?/i;
+
+function assertIconAllowed(iconType, icon) {
+  if (iconType !== 'url' || !icon) return;
+  if (/^https?:\/\//i.test(icon) || ICON_DATA_URL_RE.test(icon)) return;
+  throw badRequest('图片图标地址需为 http(s) 链接或受支持的图片数据');
+}
 
 export function serializeApp(row) {
   return {
@@ -80,6 +89,7 @@ export function createAppsService({ repos, monitor }) {
 
     createApp(userId, data) {
       const groupId = assertGroupOwned(userId, data.groupId ?? null);
+      assertIconAllowed(data.iconType, data.icon);
       const row = apps.create(userId, { ...data, groupId, lanUrl: data.lanUrl ?? '' });
       if (row.monitor) monitor?.checkOne(row.id).catch(() => {});
       return serializeApp(row);
@@ -91,6 +101,7 @@ export function createAppsService({ repos, monitor }) {
       const next = { ...patch };
       if (next.groupId !== undefined) next.groupId = assertGroupOwned(userId, next.groupId);
       if (next.lanUrl === undefined) delete next.lanUrl;
+      assertIconAllowed(next.iconType ?? cur.icon_type, next.icon ?? cur.icon);
       const row = apps.update(id, userId, next);
       monitor?.checkOne(id).catch(() => {});
       return serializeApp(row);

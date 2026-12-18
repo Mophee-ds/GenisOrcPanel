@@ -2,6 +2,31 @@
 
 本项目遵循语义化版本；每个版本对应一个镜像 tag（`genisorc-panel:<version>`）。
 
+## v1.6.4 — 2026-12-18 — 应用图标自动获取网站名称 / 描述 / Logo，去掉统一白底
+
+### 新增：设置网址后自动获取网站信息
+- 后端新增 `GET /api/site-meta?url=`（`services/icon.service.js` → `fetchSiteMeta`）：
+  - 拉取目标页 HTML（跟随重定向、4.5s 超时、≤256KB）解析：`og:site_name` / `application-name` / `apple-mobile-web-app-title` / `<title>`（「站点名 - 页面标题」取短段，≤40 字符；无标题回退域名，**IP 主机名不填**）→ `name`；`meta description` / `og:description`（≤200 字符）→ `description`
+  - 图标解析：`apple-touch-icon*` / `icon` / `shortcut icon`（解析 `sizes` 从大到小排序，最多尝试 5 个候选）、内联 `data:image/*` 图标（含 URL 编码 SVG）、回退 `/favicon.ico`；仅接受真实图片字节（PNG / JPEG / WebP / GIF / ICO / SVG），单图标 ≤200KB，手动跟随 ≤4 次重定向；返回 `dataUrl / mime / bytes / source`
+  - 按 URL 缓存 30 分钟（上限 300）；`GET /api/icon` 二进制接口复用同一抓取逻辑；新增 7 项单元测试（`test/icon.test.js`），后端测试 **19 → 26 项**
+- 前端 `AppEditor`：
+  - **填写访问地址后失焦即自动获取**：名称（空或此前自动填入时）、描述（空时）、Logo（图标为空 / 首字母 / 旧式 `/favicon.ico` 直链时）自动填入；**不覆盖手动输入的字段**
+  - 访问地址旁新增「**获取网站信息**」按钮可重新抓取；图标区「获取」按钮同步改为调用新接口；保存前若名称为空或图标尚未确定会自动再抓取一次（失败不阻断，保留首字母回退）
+  - 编辑旧应用时，若图标仍是直接指向 `/favicon.ico` 的链接，打开编辑器会自动升级为内嵌 Logo
+- 前端 `Settings → 应用管理`：新增「**自动获取 Logo**」批量按钮（二次确认显示待更新数量，4 并发抓取，逐项写回图标并补全空描述，失败项保留原图标，Toast 汇总成功 / 未获取数量）
+- 图标字段：`icon` 上限 2048 → **400000** 字符，支持 `data:image/(png|jpeg|webp|gif|x-icon|vnd.microsoft.icon|svg+xml);base64` 内嵌图标；`apps.service` 校验图片图标只能是 http(s) 链接或受支持的图片 data URL（拒绝 `javascript:` 等）
+- 渲染：移除 `.app-icon.url { background: #fff }` 统一白底，网站 Logo 直接铺满圆角图标（不透明 Logo 填满，透明 Logo 透出应用底色渐变）
+
+### 测试
+- 后端 **26/26 通过**（api 11 + weather 8 + icon 7）
+- 新特性 E2E `logo-test`：**19/19 通过** —— 失焦自动填入名称/描述/内嵌 SVG Logo、保存后桌面图标渲染 `<img>` 且无白底、不覆盖手动名称、无图标站点保留首字母、批量获取（1 成功 + 1 失败保留原图标 + Toast 汇总）、`javascript:` / 超大 data URL 返回 400、`/api/site-meta` 鉴权与返回结构
+- 回归审计 `audit.mjs`：**55/55 通过**；前端 `tsc --noEmit` + `vite build` 通过
+- 线上（`.7` / `http://192.168.168.7:18083`）部署 `genisorc-panel:1.6.4` 后实测：
+  - 前端资源 hash 与本地构建一致；`/api/site-meta` 返回 `name=GenisOrcPanel`、`description`、`icon.dataUrl`（内嵌 PNG）
+  - 应用管理「自动获取 Logo」二次确认显示「确认更新 8 个」，批量完成 Toast「成功更新 7 个应用，1 个未获取到图标」；7/8 个应用写入内嵌 Logo（PNG / x-icon / SVG），「证件照工坊」未抓到图标，保留原 emoji（符合失败不覆盖）
+  - 桌面图标渲染 `<img>` 内嵌 Logo、无统一白底（`whiteBg: 0`）；编辑器填入网址失焦后提示「已自动填入：Logo / 名称 / 描述」，名称 `GenisOrcPanel`、描述 `GenisOrcPanel — macOS 风格的自托管导航桌面`
+  - 全程无页面脚本错误；截图 `107~112`（本地 E2E 3 张 + 线上实测 3 张）
+
 ## v1.6.3 — 2026-12-18 — 修复强调色 / 头像颜色无效 + 全模块审查修复
 
 ### 修复（用户反馈）

@@ -370,7 +370,13 @@
   color: #1d1d1f;
 }
 .app-icon.url {
-  background: #fff;
+  /* 网站 Logo 直接铺满图标区域（无统一白底）：不透明 Logo 填满圆角方块，透明 Logo 透出应用强调色渐变 */
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c, #0a84ff) 78%, #fff) 0%,
+    var(--c, #0a84ff) 52%,
+    color-mix(in srgb, var(--c, #0a84ff) 72%, #000) 100%
+  );
 }
 .app-icon.url img {
   width: 100%;

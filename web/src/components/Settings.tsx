@@ -18,6 +18,7 @@ import {
   Trash2,
   User as UserIcon,
   Users,
+  Wand2,
   X,
 } from 'lucide-react';
 import { ApiError, authApi, dataApi } from '../api';
@@ -552,6 +553,66 @@ function AppsPage({
   const [editGroupId, setEditGroupId] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
   const [pendingDel, setPendingDel] = useState<{ kind: 'app' | 'group'; id: number } | null>(null);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoConfirm, setLogoConfirm] = useState(false);
+  const [logoProgress, setLogoProgress] = useState<{ done: number; total: number; ok: number; fail: number } | null>(null);
+
+  /** 尚未使用内嵌网站 Logo 的应用（表情 / 首字母 / 直链 favicon.ico 等） */
+  const logoEligible = useMemo(() => apps.filter((a) => !(a.iconType === 'url' && a.icon.startsWith('data:image/'))), [apps]);
+
+  useEffect(() => {
+    if (!logoConfirm) return undefined;
+    const t = setTimeout(() => setLogoConfirm(false), 4000);
+    return () => clearTimeout(t);
+  }, [logoConfirm]);
+
+  /** 批量根据访问地址抓取网站 Logo（并补全空描述），写入应用图标 */
+  async function autoFetchLogos() {
+    if (logoBusy) return;
+    if (!logoConfirm) {
+      if (!logoEligible.length) {
+        showToast('info', '无需更新', '所有应用都已使用网站 Logo');
+        return;
+      }
+      setLogoConfirm(true);
+      return;
+    }
+    setLogoConfirm(false);
+    const targets = apps.filter((a) => !(a.iconType === 'url' && a.icon.startsWith('data:image/')));
+    if (!targets.length) return;
+    setLogoBusy(true);
+    setLogoProgress({ done: 0, total: targets.length, ok: 0, fail: 0 });
+    let ok = 0;
+    let fail = 0;
+    let done = 0;
+    const queue = [...targets];
+    let latest = apps;
+    const worker = async () => {
+      while (queue.length) {
+        const app = queue.shift();
+        if (!app) break;
+        try {
+          const { site } = await dataApi.fetchSiteMeta(app.url);
+          if (!site.icon) throw new Error('no icon');
+          const patch: Partial<AppItem> = { iconType: 'url', icon: site.icon.dataUrl };
+          if (!app.description && site.description) patch.description = site.description;
+          const res = await dataApi.updateApp(app.id, patch);
+          latest = latest.map((x) => (x.id === res.app.id ? res.app : x));
+          onSetApps(latest);
+          ok += 1;
+        } catch {
+          fail += 1;
+        }
+        done += 1;
+        setLogoProgress({ done, total: targets.length, ok, fail });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, targets.length) }, () => worker()));
+    setLogoBusy(false);
+    setLogoProgress(null);
+    if (ok > 0) showToast('success', '已自动获取网站 Logo', `成功更新 ${ok} 个应用${fail ? `，${fail} 个未获取到图标（可手动设置）` : ''}`);
+    else showToast('error', '未能获取网站 Logo', `${fail} 个应用均未找到可用图标，可在编辑器中手动设置`);
+  }
 
   const filtered = useMemo(() => {
     if (filter === 'all') return apps;
@@ -668,9 +729,24 @@ function AppsPage({
           <h2 className="set-h2">应用管理</h2>
           <p className="set-desc">管理桌面与 Dock 上的应用：分组、排序、编辑与删除。</p>
         </div>
-        <button className="btn primary" onClick={() => onOpenEditor(null)}>
-          <Plus size={14} /> 添加应用
-        </button>
+        <div className="inline" style={{ gap: 8, flexShrink: 0 }}>
+          <button
+            className={cx('btn', logoConfirm && 'primary')}
+            onClick={() => void autoFetchLogos()}
+            disabled={logoBusy}
+            title="根据每个应用的访问地址自动抓取网站 Logo（覆盖表情 / 首字母图标，可随时在编辑器中改回）"
+          >
+            {logoBusy ? <span className="spinner" style={{ width: 13, height: 13 }} /> : <Wand2 size={14} />}
+            {logoBusy
+              ? `获取中 ${logoProgress?.done ?? 0}/${logoProgress?.total ?? 0}`
+              : logoConfirm
+                ? `确认更新 ${logoEligible.length} 个`
+                : '自动获取 Logo'}
+          </button>
+          <button className="btn primary" onClick={() => onOpenEditor(null)}>
+            <Plus size={14} /> 添加应用
+          </button>
+        </div>
       </div>
 
       <div className="card">

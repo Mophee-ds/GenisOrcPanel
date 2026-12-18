@@ -64,7 +64,8 @@ export const appCreateSchema = z.object({
   lanUrl: z.union([z.literal(''), httpUrl]).default(''),
   openMode: z.enum(['new', 'self', 'iframe']).default('new'),
   iconType: z.enum(['emoji', 'url', 'letter']).default('letter'),
-  icon: z.string().trim().max(2048).default(''),
+  // 图片图标可为 http(s) 地址或 data:image/...;base64（网站 Logo 抓取结果，典型 1~40KB；上限约 300KB）
+  icon: z.string().trim().max(400000, '图标数据过大').default(''),
   color: hexColor.default('#0a84ff'),
   showOnDesktop: z.boolean().default(true),
   pinToDock: z.boolean().default(false),

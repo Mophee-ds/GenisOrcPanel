@@ -170,6 +170,7 @@ export const dataApi = {
   uploadWallpaper: (input: { name: string; dataUrl: string }) => api.post<{ wallpaper: WallpaperRow }>('/api/wallpapers', input),
   deleteWallpaper: (id: number) => api.delete<{ deleted: boolean; settings: Settings }>(`/api/wallpapers/${id}`),
   system: () => api.get<{ system: SystemInfo }>('/api/system'),
+  fetchSiteMeta: (url: string) => api.get<{ site: SiteMeta }>(`/api/site-meta?url=${encodeURIComponent(url)}`),
   weather: (city: string, tz: string) => {
     const qs = new URLSearchParams();
     if (city) qs.set('city', city);
@@ -182,21 +183,10 @@ export const dataApi = {
   deleteUser: (id: string) => api.delete<{ deleted: boolean }>(`/api/users/${id}`),
 };
 
-/** 通过鉴权代理抓取站点 favicon，返回 blob URL（用于编辑器预览与实际保存地址无关） */
-export async function fetchFaviconBlob(url: string): Promise<string> {
-  const res = await fetch(`/api/icon?url=${encodeURIComponent(url)}`, {
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-  });
-  if (!res.ok) {
-    let message = '无法获取站点图标';
-    try {
-      const j = await res.json();
-      message = j?.error?.message || message;
-    } catch {
-      /* ignore */
-    }
-    throw new ApiError(res.status, 'ICON_FETCH_FAILED', message);
-  }
-  const blob = await res.blob();
-  return URL.createObjectURL(blob);
+/** 站点信息（名称 / 描述 / Logo）：后端解析目标页面 <title> / og:site_name / meta description 与 icon / apple-touch-icon */
+export interface SiteMeta {
+  url: string;
+  name: string;
+  description: string;
+  icon: { dataUrl: string; mime: string; bytes: number; source: string } | null;
 }
